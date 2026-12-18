@@ -7,7 +7,7 @@
 
 רק ספריות סטנדרטיות של פייתון. הרצה: python scraper/update.py
 """
-import ftplib, gzip, io, json, os, re, ssl, sys, urllib.request, zipfile
+import ftplib, gzip, io, json, os, re, ssl, sys, time, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
@@ -380,10 +380,16 @@ def main():
         names[cid] = c['name']
         log(f'== {cid}')
         try:
-            if c['type'] == 'shufersal':
-                p, r, branch = shufersal_files(c)
-            else:
-                p, r, branch = cerberus_files(c)
+            fetch = shufersal_files if c['type'] == 'shufersal' else cerberus_files
+            for attempt in range(4):
+                try:
+                    p, r, branch = fetch(c)
+                    break
+                except (OSError, EOFError, ftplib.Error) as e:
+                    if attempt == 3:
+                        raise
+                    log(f'  retry {attempt + 1} after {type(e).__name__}: {e}')
+                    time.sleep(20 * (attempt + 1))
             NEAR.clear()
             res = build_chain(p, r, branch, RULES, prefer, reference, ref_size)
             NEAR_BY[cid] = dict(NEAR)
