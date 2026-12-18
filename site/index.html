@@ -144,7 +144,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .skipHint{font-size:13px;color:var(--muted)}
 </style>
-<div class="langWrap preLang" id="preLang">
+<div class="langWrap preLang" id="preLang" hidden>
   <button class="iconBtn langBtn" id="langBtn2" data-act="langMenu" data-ta="language" aria-label="שפה" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu2">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="langShort">עב</span>
   </button>
@@ -628,6 +628,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 .preLang{position:fixed;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px;z-index:35}
 .preLang .langBtn{box-shadow:var(--shadow)}
 .preLang[hidden]{display:none}
+body:has(#shell[aria-hidden="false"]) .preLang,body:has(.cooking:not([hidden])) .preLang{display:none}
 .langMenu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:20;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;transform-origin:top;animation:menuIn .18s var(--ease)}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .langOpt{font:600 16px/1.2 var(--body);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;color:var(--ink);padding:12px 14px;border-radius:12px;cursor:pointer;text-align:start;min-height:46px}
@@ -721,10 +722,10 @@ input,select,textarea{font-size:max(16px,1em)}
 <div id="toast" role="status" hidden></div>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 
-<script src="data.js"></script>
-<script src="i18n.js"></script>
-<script src="prices.js"></script>
-<script src="logic.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=edbcc32d"></script>
+<script src="i18n.js?v=b09b3043"></script>
+<script src="prices.js?v=5f7d210f"></script>
+<script src="logic.js?v=bdad992c"></script>
+<script src="app.js?v=70c03bb2"></script>
 </body>
 </html>

@@ -922,6 +922,8 @@ function startOnboarding() {
 }
 function finishOnboarding() {
   S.onboarded = true;
+  closeLangMenu(false);
+  $('#preLang').hidden = true;
   const o = $('#onb'), ck = $('#cooking');
   ck.hidden = false;
   o.classList.add('gone');
@@ -1220,6 +1222,7 @@ function start(saved) {
   if (validState(d)) applyState(d);
   if (!S.plan.length) { const r = makeWeek(S); S.week = r.week; S.short = r.short; syncPlan(); }
   applyLang(); applyTheme(); syncSettings(); renderAll();
+  $('#preLang').hidden = !!S.onboarded;
   $('#printBtn').textContent = printLabel();
 
   document.addEventListener('click', onClick);
