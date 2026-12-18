@@ -109,7 +109,7 @@ def cerberus_files(cfg):
         log(f"  {cfg['user']}: {len(names)} files on server")
         stores = sorted([n for n in names if n.lower().startswith('stores')], key=stamp)
         stores_xml = ftp_get(ftp, stores[-1]) if stores else b''
-        store = cfg.get('store') or pick_store(stores_xml, cfg.get('prefer', []))
+        store = cfg.get('store') or pick_big_store(ftp, names, stores_xml, cfg.get('prefer', []))
         if not store:
             raise RuntimeError('could not choose a store')
         sid = str(store).zfill(3)
@@ -158,6 +158,25 @@ def store_name(xml_bytes, store):
     return ''
 
 
+def pick_big_store(ftp, names, xml_bytes, prefer):
+    """מבין הסניפים שמתאימים למילים המועדפות, בוחר את זה עם קובץ המחירים הגדול ביותר (הכי הרבה מוצרים)."""
+    st = stores_list(xml_bytes)
+    cands = [sid for sid, name, city, addr in st if any(w in name or w in city or w in addr for w in prefer)] or [s[0] for s in st]
+    best, best_size = None, -1
+    for sid in cands[:25]:
+        files = sorted([n for n in names if n.startswith('PriceFull') and f'-{str(sid).zfill(3)}-' in n], key=stamp)
+        if not files:
+            continue
+        try:
+            size = ftp.size(files[-1]) or 0
+        except ftplib.Error:
+            size = 0
+        if size > best_size:
+            best, best_size = sid, size
+    log(f'  chose store {best} ({best_size} bytes) from {len(cands)} candidates')
+    return best
+
+
 def pick_store(xml_bytes, prefer):
     st = stores_list(xml_bytes)
     for word in prefer:
@@ -169,6 +188,28 @@ def pick_store(xml_bytes, prefer):
 
 # ---------- התאמת מוצרים ----------
 
+SIZE_RE = re.compile(r'(\d+(?:\.\d+)?)\s*(ק"ג|קג|קילו|ליטר|ל\b|ל$|מ"ל|מל|גרם|גר|ג\b|ג$)')
+
+
+def size_from_name(it):
+    """כשהיחידה בקובץ חסרה, מנסים לקרוא את הגודל מהשם, למשל 'שמן קנולה 1 ליטר'."""
+    m = SIZE_RE.search(it['name'])
+    if not m:
+        return None
+    q, u = float(m.group(1)), m.group(2)
+    if u in ('ק"ג', 'קג', 'קילו'):
+        return q, 'קילוגרם'
+    if u in ('ליטר', 'ל'):
+        return q, 'ליטר'
+    if u in ('מ"ל', 'מל'):
+        return q, 'מיליליטר'
+    return q, 'גרם'
+
+
+def known_unit(u):
+    return any(x in u for x in ('קילו', 'ק"ג', 'גרם', 'ליטר', 'מ"ל', 'יחיד'))
+
+
 def per_base(it, iid):
     """מחיר לק"ג (מרכיב במשקל) או לגרם/מ"ל (אריזה). None אם אי אפשר לחשב."""
     try:
@@ -176,6 +217,10 @@ def per_base(it, iid):
     except ValueError:
         q = 0
     u = it['unit']
+    if not it['w'] and not known_unit(u):
+        guess = size_from_name(it)
+        if guess:
+            q, u = guess
     if iid in KG:
         if it['w']:
             return it['p']
@@ -197,6 +242,10 @@ def entry(it, iid):
     except ValueError:
         q = 0
     u = it['unit']
+    if not it['w'] and not known_unit(u):
+        guess = size_from_name(it)
+        if guess:
+            q, u = guess
     if iid in KG:
         e['p'] = round(per_base(it, iid), 2)
     else:
