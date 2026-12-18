@@ -213,6 +213,7 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
     ref_size = ref_size or {}
     by_code = {i['code']: i for i in items}
     out, how = {}, {}
+    near = {}
     for iid, rule in rules.items():
         if iid.startswith('_'):
             continue
@@ -229,8 +230,6 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
                     continue
                 if not all(re.search(k, n) for k in rule['inc']) or any(re.search(k, n) for k in rule.get('exc', [])):
                     continue
-                if 'w' in rule and rule['w'] and not it['w'] and iid in KG:
-                    continue
                 if iid not in KG and it['w']:
                     continue  # אריזה: לא מוצר במשקל
                 pb = per_base(it, iid)
@@ -242,6 +241,15 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
                 e = entry(it, iid)
                 rs = ref_size.get(iid)
                 fit = 0 if (not rs or not e.get('size') or 0.5 * rs <= e['size'] <= 2 * rs) else 1
+                # מרכיב במשקל: עדיף מוצר שנמכר במשקל, ואז אריזה של עד 2 ק"ג
+                if iid in KG and not it['w']:
+                    try:
+                        kg = float(it['qty'] or 0) * (1 if ('קילו' in it['unit'] or 'ק"ג' in it['unit']) else 0.001)
+                    except ValueError:
+                        kg = 0
+                    if kg <= 0 or kg > 2:
+                        continue
+                    fit += 1
                 cands.append((fit, pb, it))
             if cands:
                 cands.sort(key=lambda x: (x[0], x[1]))
@@ -249,6 +257,11 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
         if hit:
             out[iid] = hit
             how[iid] = method
+        else:
+            key = rule['inc'][0]
+            near[iid] = [f"{it['name']} ({it['qty']} {it['unit']}{', משקל' if it['w'] else ''}) ₪{it['p']}"
+                         for it in items if re.search(key, it['name'])][:8]
+    NEAR.update({k: v for k, v in near.items()})
     return out, how
 
 
@@ -336,12 +349,18 @@ def report(data, errors, names):
         missing = sorted(set(k for k in RULES if not k.startswith('_')) - set(c['items']))
         if missing:
             lines += ['', 'לא נמצאו: ' + ', '.join(missing)]
+            for k in missing:
+                cand = NEAR_BY.get(cid, {}).get(k)
+                if cand:
+                    lines.append(f'- {k}, מוצרים דומים בקובץ: ' + ' | '.join(cand))
         lines.append('')
     if errors:
         lines += ['## שגיאות בהרצה האחרונה', ''] + [f'- {k}: {v}' for k, v in errors.items()]
     open(os.path.join(HERE, 'report.md'), 'w', encoding='utf8').write('\n'.join(lines) + '\n')
 
 
+NEAR = {}
+NEAR_BY = {}
 RULES = json.load(open(os.path.join(HERE, 'maps', 'rules.json'), encoding='utf8'))
 
 
@@ -365,7 +384,9 @@ def main():
                 p, r, branch = shufersal_files(c)
             else:
                 p, r, branch = cerberus_files(c)
+            NEAR.clear()
             res = build_chain(p, r, branch, RULES, prefer, reference, ref_size)
+            NEAR_BY[cid] = dict(NEAR)
             if len(res['items']) < 30:
                 raise RuntimeError(f"only {len(res['items'])} ingredients matched")
             chains[cid] = res
