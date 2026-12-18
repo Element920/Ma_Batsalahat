@@ -97,6 +97,15 @@ def ftp_get(ftp, name):
     return unpack(buf.getvalue())
 
 
+def file_store(name):
+    """מספר הסניף מתוך שם הקובץ: PriceFull<רשת>-<תת רשת>-<סניף>-<תאריך>, או בלי תת רשת."""
+    m = re.match(r'^[A-Za-z]+\d{13}-(\d{3})-(\d{3})-\d{8}', name)
+    if m:
+        return str(int(m.group(2)))
+    m = re.match(r'^[A-Za-z]+\d{13}-(\d{3,4})-\d{8}', name)
+    return str(int(m.group(1))) if m else None
+
+
 def stamp(name):
     m = re.search(r'-(\d{12})(?:\D|$)', name) or re.search(r'-(\d{8,14})(?:\D|$)', name)
     return m.group(1) if m else ''
@@ -112,9 +121,9 @@ def cerberus_files(cfg):
         store = cfg.get('store') or pick_big_store(ftp, names, stores_xml, cfg.get('prefer', []))
         if not store:
             raise RuntimeError('could not choose a store')
-        sid = str(store).zfill(3)
+        sid = str(int(store))
         def latest(prefix):
-            c = sorted([n for n in names if n.startswith(prefix) and f'-{sid}-' in n], key=stamp)
+            c = sorted([n for n in names if n.startswith(prefix) and file_store(n) == sid], key=stamp)
             if not c:
                 raise RuntimeError(f'no {prefix} for store {sid}')
             return c[-1]
@@ -161,10 +170,12 @@ def store_name(xml_bytes, store):
 def pick_big_store(ftp, names, xml_bytes, prefer):
     """מבין הסניפים שמתאימים למילים המועדפות, בוחר את זה עם קובץ המחירים הגדול ביותר (הכי הרבה מוצרים)."""
     st = stores_list(xml_bytes)
+    log(f'  {len(st)} stores in stores file')
     cands = [sid for sid, name, city, addr in st if any(w in name or w in city or w in addr for w in prefer)] or [s[0] for s in st]
+    log('  candidates: ' + ', '.join(f'{sid}:{n}' for sid, n, c, a in st if sid in cands[:25]))
     best, best_size = None, -1
     for sid in cands[:25]:
-        files = sorted([n for n in names if n.startswith('PriceFull') and f'-{str(sid).zfill(3)}-' in n], key=stamp)
+        files = sorted([n for n in names if n.startswith('PriceFull') and file_store(n) == str(int(sid))], key=stamp)
         if not files:
             continue
         try:
