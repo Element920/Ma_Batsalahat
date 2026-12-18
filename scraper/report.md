@@ -1,6 +1,6 @@
 # דוח התאמת מחירים
 
-עודכן: 2026-12-18T10:47+02:00
+עודכן: 2026-12-18T10:49+02:00
 
 ## שופרסל · דיל ירושלים- תלפיות · 2026-12-18
 
@@ -137,3 +137,7 @@
 
 לא נמצאו: garlic, potato
 
+## שגיאות בהרצה האחרונה
+
+- rami: gaierror: [Errno -3] Temporary failure in name resolution
+- yohananof: gaierror: [Errno -3] Temporary failure in name resolution
