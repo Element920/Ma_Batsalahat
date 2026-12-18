@@ -846,6 +846,36 @@ function saveRecipe() {
 
 /* ---------- איפוס ---------- */
 
+/* חלון אישור נפרד: "לא" מקבל את הפוקוס, ו"כן" נפתח רק אחרי 3 שניות כדי שלחיצה כפולה או מקרית לא תמחק הכל */
+let resetTimer = 0;
+function openResetDlg() {
+  const d = $('#resetDlg'), yes = $('#resetYes');
+  $$('#resetDlg [data-t]').forEach(x => { x.textContent = t(x.dataset.t); });
+  UI.resetArmed = false;
+  yes.disabled = true;
+  let n = 3;
+  yes.textContent = t('resetWait', { n });
+  d.hidden = false;
+  $('#resetNo').focus();
+  clearInterval(resetTimer);
+  resetTimer = setInterval(() => {
+    n -= 1;
+    if (n > 0) { yes.textContent = t('resetWait', { n }); return; }
+    clearInterval(resetTimer);
+    yes.textContent = t('resetYes');
+    yes.disabled = false;
+    UI.resetArmed = true;
+  }, 1000);
+}
+function closeResetDlg(quiet) {
+  const d = $('#resetDlg');
+  if (d.hidden) return;
+  clearInterval(resetTimer);
+  UI.resetArmed = false;
+  d.hidden = true;
+  if (!quiet) { const b = $('#sheetBody .resetBtn'); if (b) b.focus(); }
+}
+
 /* מחזיר הכל לברירת המחדל מלבד שפה ומראה, מוחק את השמירה המקומית ודורס את השמירה בחשבון, וחוזר לשאלות הפתיחה */
 function resetAll() {
   const keep = { lang: S.lang, theme: S.theme };
@@ -1048,9 +1078,9 @@ function onClick(e) {
   else if (act === 'reroll') replan();
   else if (act === 'rerollHome') { replan(); setTab('menu'); toast(t('usedHome')); }
   else if (act === 'openSettings') settingsSheet(el);
-  else if (act === 'resetAsk') { el.hidden = true; const c = $('#sheetBody .resetConfirm'); c.hidden = false; c.querySelector('[data-act="resetCancel"]').focus(); }
-  else if (act === 'resetCancel') { $('#sheetBody .resetConfirm').hidden = true; const b = $('#sheetBody .resetBtn'); b.hidden = false; b.focus(); }
-  else if (act === 'resetDo') resetAll();
+  else if (act === 'resetAsk') openResetDlg();
+  else if (act === 'resetCancel') { if (e.target === el || el.id === 'resetNo') closeResetDlg(); }
+  else if (act === 'resetDo') { if (!el.disabled && UI.resetArmed) { closeResetDlg(true); resetAll(); } }
   else if (act === 'closeSheet') closeSheet();
   else if (act === 'recipe') { if (e.target.closest('.swap')) return; recipeSheet(el.dataset.id, el.dataset.m, el.dataset.i); }
   else if (act === 'day') { UI.day = Number(el.dataset.i); renderMenu(); entrance($('#dayView')); const g = $('#glance'); if (el.classList.contains('glanceRow')) { g.open = false; window.scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); } const db = $(`.dayBtn[data-i="${UI.day}"]`); if (db && !el.classList.contains('glanceRow')) db.focus(); }
@@ -1153,6 +1183,11 @@ function onKey(e) {
     const opts = $$('#langMenu .langOpt'), i = opts.indexOf(document.activeElement);
     if (e.key === 'Escape') { closeLangMenu(true); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); return; }
+  }
+  if (!$('#resetDlg').hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); closeResetDlg(); return; }
+    if (e.key === 'Tab') { const f = [$('#resetNo'), $('#resetYes')].filter(x => !x.disabled), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    return;
   }
   if (e.key === 'Escape' && UI.sheet) closeSheet();
   const db = e.target.closest && e.target.closest('.dayBtn');

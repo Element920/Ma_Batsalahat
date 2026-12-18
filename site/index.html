@@ -90,8 +90,17 @@ html[lang="ru"] h1,html[lang="ru"] h2,html[lang="ru"] h3{font-weight:700}
 .resetBox{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:grid;gap:8px}
 .resetHint{margin:0;color:var(--muted);font-size:14px}
 .resetBtn{color:var(--accent)}
-.resetConfirm{display:grid;gap:10px;padding:12px;border:1.5px solid var(--accent);border-radius:14px;background:var(--surface)}
-.resetConfirm p{margin:0;font-weight:600}
+.dlgBack{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:20px;background:rgba(8,18,14,.55);animation:fadeIn .2s ease}
+.dlg{width:min(420px,100%);background:var(--surface);border-radius:22px;padding:22px 20px 18px;box-shadow:var(--shadow);display:grid;gap:10px;text-align:center;animation:dlgIn .25s var(--ease)}
+.dlg h2{margin:0;font:400 22px/1.3 var(--display)}
+.dlg p{margin:0;color:var(--muted);line-height:1.5}
+.dlgIc{justify-self:center;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.dlgIc svg{width:28px;height:28px}
+.dlgBtns{display:grid;gap:8px;margin-top:6px}
+.btn.danger:disabled{opacity:.55;cursor:not-allowed}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.dlgBack,.dlg{animation:none}}
 .btn.wa{background:#1F9D55;color:#fff}
 .btn.link{background:none;border:0;padding:8px 0;min-height:0;color:var(--muted);text-decoration:underline;font-weight:600;font-size:14px}
 .btn.wide{width:100%}
@@ -567,13 +576,6 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
     <p class="lbl" data-t="resetTitle">איפוס</p>
     <p class="resetHint" data-t="resetHint"></p>
     <button class="btn ghost wide resetBtn" data-act="resetAsk" data-t="resetBtn">איפוס כל הבחירות וההיסטוריה</button>
-    <div class="resetConfirm" hidden>
-      <p data-t="resetWarn"></p>
-      <div class="two">
-        <button class="btn ghost" data-act="resetCancel" data-t="cancel">ביטול</button>
-        <button class="btn danger" data-act="resetDo" data-t="resetYes">כן, למחוק הכל</button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -660,6 +662,17 @@ textarea.inp{resize:vertical;line-height:1.5}
 #toast[hidden]{display:none}
 #confetti{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
 </style>
+<div class="dlgBack" id="resetDlg" data-act="resetCancel" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="resetDlgTitle" aria-describedby="resetDlgText">
+    <div class="dlgIc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg></div>
+    <h2 id="resetDlgTitle" data-t="resetAskTitle">האם אתם בטוחים שאתם מעוניינים לאפס?</h2>
+    <p id="resetDlgText" data-t="resetWarn"></p>
+    <div class="dlgBtns">
+      <button class="btn primary" data-act="resetCancel" id="resetNo" data-t="resetKeep">לא, תשאירו הכל</button>
+      <button class="btn danger" data-act="resetDo" id="resetYes" disabled></button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" hidden></div>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 
