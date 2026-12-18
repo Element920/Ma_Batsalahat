@@ -279,7 +279,7 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
             continue
         hit = None
         for c in prefer_codes.get(iid, []):
-            if c in by_code and by_code[c]['p'] > 0:
+            if c in by_code and by_code[c]['p'] > 0 and per_base(by_code[c], iid) is not None:
                 hit, method = by_code[c], 'ברקוד'
                 break
         if not hit:
