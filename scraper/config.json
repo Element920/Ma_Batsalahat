@@ -1,7 +1,37 @@
 {
   "chains": {
-    "shufersal": { "name": "שופרסל", "type": "shufersal", "store": "45", "branch": "דיל ירושלים תלפיות" },
-    "rami": { "name": "רמי לוי", "type": "cerberus", "user": "RamiLevi", "prefer": ["תלפיות", "ירושלים"] },
-    "yohananof": { "name": "יוחננוף", "type": "cerberus", "user": "yohananof", "prefer": ["תלפיות", "ירושלים"] }
+    "shufersal": {
+      "name": "שופרסל",
+      "type": "shufersal",
+      "store": "45",
+      "branch": "דיל ירושלים תלפיות"
+    },
+    "rami": {
+      "name": "רמי לוי",
+      "type": "cerberus",
+      "user": "RamiLevi",
+      "prefer": [
+        "תלפיות",
+        "ירושלים"
+      ]
+    },
+    "yohananof": {
+      "name": "יוחננוף",
+      "type": "cerberus",
+      "user": "yohananof",
+      "prefer": [
+        "תלפיות",
+        "ירושלים"
+      ]
+    },
+    "osherad": {
+      "name": "אושר עד",
+      "type": "cerberus",
+      "user": "osherad",
+      "prefer": [
+        "תלפיות",
+        "ירושלים"
+      ]
+    }
   }
 }

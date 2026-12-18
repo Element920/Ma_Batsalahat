@@ -299,7 +299,7 @@ def match(items, rules, prefer_codes, reference, ref_size=None):
                 if ref and not (0.5 * ref <= pb <= 2.0 * ref):
                     continue
                 e = entry(it, iid)
-                rs = ref_size.get(iid)
+                rs = ref_size.get(iid) or rule.get('size')
                 fit = 0 if (not rs or not e.get('size') or 0.5 * rs <= e['size'] <= 2 * rs) else 1
                 # מרכיב במשקל: עדיף מוצר שנמכר במשקל, ואז אריזה של עד 2 ק"ג
                 if iid in KG and not it['w']:

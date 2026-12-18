@@ -53,12 +53,14 @@ function sizeText(iid, pi) {
   return x >= 1000 ? (x / 1000) + ' ק״ג' : x + ' ג׳';
 }
 
-function needFor(ids, people, staplesHome) {
+function needFor(ids, people, staplesHome, dbl) {
   const need = {};
+  const two = new Set(dbl || []);
   for (const id of ids) {
+    const k = two.has(id) ? 2 : 1;
     for (const [iid, a] of RMAP[id].ing) {
       if (staplesHome && ING[iid].st) continue;
-      need[iid] = (need[iid] || 0) + (a * people) / 4;
+      need[iid] = (need[iid] || 0) + (a * people * k) / 4;
     }
   }
   return need;
@@ -74,7 +76,7 @@ function fmtGrams(g) {
   מבצע נכנס רק כשהכמות בסל עומדת בתנאי שלו (למשל 4 ב־₪22 רק כשקונים 4).
 */
 function basket(ids, o, storeId = o.store) {
-  const need = needFor(ids, o.people, o.staples);
+  const need = needFor(ids, o.people, o.staples, o.dbl);
   const pantry = new Set(o.pantry || []);
   const lines = [];
   let total = 0, regTotal = 0, promoSaved = 0, homeValue = 0, realCount = 0;
@@ -96,7 +98,8 @@ function basket(ids, o, storeId = o.store) {
     const cost = r1(q * unit);
     const reg = r1(q * pi.reg);
     const home = pantry.has(iid);
-    lines.push({ id: iid, name: g.n, s: g.s, qty, cost, reg, unit, promo: promo ? promo.d : null, real: pi.real, item: pi.item, home });
+    const qp = g.m === 'kg' ? { m: 'kg', grams: Math.round(q * 1000) } : { m: 'pk', packs: q, size: pi.size, u: g.u };
+    lines.push({ id: iid, name: g.n, s: g.s, qty, qp, cost, reg, unit, promo: promo ? promo.d : null, promoObj: promo, real: pi.real, item: pi.item, home });
     if (pi.real) realCount++;
     if (home) { homeValue += cost; continue; }
     total += cost;
@@ -132,10 +135,111 @@ function mealCost(id, o, b = basket([id], o)) {
     if ((o.staples && g.st) || pantry.has(iid)) continue;
     const pi = priceInfo(iid, o.store);
     const u = unit[iid] !== undefined ? unit[iid] : pi.reg;
-    const amt = (a * o.people) / 4;
+    const amt = (a * o.people * ((o.dbl || []).includes(id) ? 2 : 1)) / 4;
     c += g.m === 'kg' ? (amt / 1000) * u : (amt / pi.size) * u;
   }
   return r1(c);
+}
+
+/* ערכים תזונתיים למנה אחת (המתכונים כתובים לארבעה), כולל שמן ותבלינים */
+function nutritionOf(id) {
+  let k = 0, p = 0, f = 0, c = 0;
+  for (const [iid, a] of RMAP[id].ing) {
+    const v = NUTR[iid];
+    if (!v) continue;
+    const grams = (GPU[iid] ? a * GPU[iid] : a) / 4;
+    k += v[0] * grams / 100; p += v[1] * grams / 100; f += v[2] * grams / 100; c += v[3] * grams / 100;
+  }
+  return { kcal: Math.round(k), p: Math.round(p), f: Math.round(f), c: Math.round(c) };
+}
+
+/* אחוז הקלוריות מחלבון, שומן ופחמימות (4/9/4 קלוריות לגרם) */
+function macroShare(n) {
+  const kp = n.p * 4, kf = n.f * 9, kc = n.c * 4, t = kp + kf + kc || 1;
+  const p = Math.round(kp / t * 100), f = Math.round(kf / t * 100);
+  return { p, f, c: 100 - p - f };
+}
+
+/*
+  מה אפשר לבשל ממה שיש בבית: לכל מנה, אילו מרכיבים חסרים (תבלינים ושמן נחשבים קיימים אם סומן שיש).
+  מחזיר רשימה ממוינת: קודם מנות שלא חסר בהן כלום.
+*/
+function cookable(o) {
+  const have = new Set(o.pantry || []);
+  return poolFor(o).map(r => {
+    const need = Array.from(new Set(r.ing.map(([iid]) => iid))).filter(iid => !(o.staples && ING[iid].st));
+    const missing = need.filter(iid => !have.has(iid));
+    return { id: r.id, missing, have: need.length - missing.length, need: need.length };
+  }).filter(x => x.have > 0)
+    .sort((a, b) => a.missing.length - b.missing.length || b.have - a.have);
+}
+
+/* ---------- ייבוא מתכון מטקסט חופשי ---------- */
+
+function parseNumber(s) {
+  const frac = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+  const m = s.match(/(\d+)\s*\/\s*(\d+)|(\d+(?:[.,]\d+)?)\s*([½¼¾⅓⅔])?|([½¼¾⅓⅔])/);
+  if (!m) return null;
+  if (m[1]) return Number(m[1]) / Number(m[2]);
+  if (m[3]) return Number(m[3].replace(',', '.')) + (m[4] ? frac[m[4]] : 0);
+  return frac[m[5]];
+}
+
+/* כמות ביחידות המרכיב: גרם/מ״ל, או מספר יחידות לביצים, פיתות ואגודות */
+function parseAmount(line, iid) {
+  const g = ING[iid];
+  const n = parseNumber(line);
+  const re = p => new RegExp(p.replace(/<</g, '(?<!\\p{L})').replace(/>>/g, '(?!\\p{L})'), 'iu');
+  const U = [
+    [re('ק"?ג|קילו|<<kg>>|<<кг>>'), x => x * 1000], [re('<<lbs?>>|<<pounds?>>'), x => x * 454], [re('<<oz>>|<<ounces?>>'), x => x * 28],
+    [re('מ"?ל|<<ml>>|<<мл>>'), x => x], [re('ליטר|<<liters?>>|<<litres?>>|<<l>>|<<литр(а|ов)?>>|<<л>>'), x => x * 1000],
+    [re("גרם|<<גר>>|<<ג׳>>|<<ג'>>|<<g>>|<<gr>>|<<грамм?(а|ов)?>>|<<гр>>|<<г>>"), x => x],
+    [/כפית|כפיות|\btsp|teaspoon|ч\.? ?л|чайн/i, x => x * 5], [/כף|כפות|\btbsp|tablespoon|ст\.? ?л|столов/i, x => x * 15],
+    [/כוס|כוסות|\bcups?\b|стакан/i, x => x * (CUP_G[iid] || 200)],
+    [/שן|שיני|cloves?|зубч/i, x => x * 5], [/קופס|פחית|\bcans?\b|банк/i, x => x * (g.size || 400)],
+    [/אגוד|bunch|пучок/i, x => (g.u === 'pcs' ? x : x * 50)],
+  ];
+  if (n !== null) for (const [re, f] of U) if (re.test(line)) return Math.round(f(n));
+  if (g.u === 'pcs') return Math.max(1, Math.round(n || 1));
+  if (n !== null) return Math.round(n * (PIECE_G[iid] || (g.m === 'pk' ? g.size : 100)));
+  return g.st ? 10 : (PIECE_G[iid] || (g.m === 'pk' ? Math.min(g.size, 200) : 200));
+}
+
+/*
+  מתכון מטקסט: מזהה מרכיבים, כמויות ושלבים, ומציע חלופות.
+  מחזיר { name, ing: [[iid, amount]], extras: [שמות], unknown: [שורות], steps: [], subs: [{he,en,ru}] }
+*/
+function parseRecipe(text) {
+  const lines = String(text || '').split(/\r?\n|•|·|;/).map(l => l.replace(/[#*_>]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const out = { name: '', ing: [], extras: [], unknown: [], steps: [], subs: [] };
+  const seen = new Set();
+  let mode = 'auto';
+  const isStepHead = l => /^(אופן ה?הכנה|הוראות|ההכנה|הכנה|instructions|method|directions|steps|preparation|приготовление|способ приготовления|как готовить)(?=[\s:：.-]|$)/iu.test(l);
+  const isIngHead = l => /^(מצרכים|רכיבים|מרכיבים|ingredients|ингредиенты|продукты)(?=[\s:：.-]|$)/iu.test(l);
+  for (const raw of lines) {
+    const l = raw.replace(/^[-–—\d]+[.)]\s+/, m => (/\d/.test(m) && mode === 'steps' ? '' : m.replace(/^[-–—]+/, ''))).trim();
+    if (!out.name && !isIngHead(l) && !isStepHead(l) && l.length < 70 && !/https?:/i.test(l) && !/\d/.test(l.slice(0, 2))) { out.name = l.replace(/[^\p{L}\p{N} ,'"׳״-]/gu, '').trim(); continue; }
+    if (isIngHead(l)) { mode = 'ing'; continue; }
+    if (isStepHead(l)) { mode = 'steps'; continue; }
+    if (/https?:|@\w/.test(l)) continue;
+    const sub = SUBS.find(x => x.re.test(l));
+    const hit = PARSE_ING.find(([, re]) => re.test(l));
+    const long = l.length > 70 || /\.\s|[.!]$/.test(l) && l.split(' ').length > 9;
+    if (mode === 'steps' || (mode === 'auto' && long && !(/^\d/.test(raw) && l.length < 60))) {
+      if (l.split(' ').length >= 3) out.steps.push(l.replace(/^\d+[.)]\s*/, ''));
+      continue;
+    }
+    if (sub && sub.he && !out.subs.includes(sub)) out.subs.push(sub);
+    if (sub && sub.x && !sub.to) { const nm = sub.x; if (!out.extras.some(e => e.he === nm.he)) out.extras.push(nm); continue; }
+    const iid = sub && sub.to ? sub.to : hit && hit[0];
+    if (iid) {
+      if (seen.has(iid)) continue;
+      seen.add(iid);
+      out.ing.push([iid, parseAmount(l, iid)]);
+    } else if (!PARSE_SKIP.test(l) && l.length < 60 && /\p{L}/u.test(l)) out.unknown.push(l);
+  }
+  out.steps = out.steps.slice(0, 10);
+  return out;
 }
 
 /* מרכיבים של המנה שבמבצע בסל הנוכחי */
@@ -157,8 +261,49 @@ function amountText(iid, a, people) {
   return Math.max(1, Math.round(x)) + (g.u === 'ml' ? ' מ״ל' : ' ג׳');
 }
 
+/* אלרגנים לפי מרכיב */
+const ALLERGEN = { sesame: ['tahini'], egg: ['eggs'], fish: ['salmon', 'musht', 'tuna'], soy: ['soy'] };
+
 function poolFor(o) {
-  return RECIPES.filter(r => (!o.veg || r.veg) && (!o.gf || r.gf) && (!o.df || r.df));
+  const al = (o.allergy || []).flatMap(a => ALLERGEN[a] || []);
+  const likes = o.likes || {};
+  const goal = o.goal || {};
+  return RECIPES.filter(r => (!o.veg || r.veg) && (!o.gf || r.gf) && (!o.df || r.df)
+    && (o.kosher === false || r.kosher !== false)
+    && likes[r.id] !== -1
+    && !r.ing.some(([iid]) => al.includes(iid))
+    && (!goal.protein || nutritionOf(r.id).p >= 30)
+    && (!goal.light || nutritionOf(r.id).kcal <= 600));
+}
+
+/* מתכונים שהמשתמש הוסיף: נכנסים ל־RECIPES בזמן ריצה, והתכונות שלהם מחושבות מהמרכיבים */
+const MEAT = ['chickenBreast', 'thighs', 'drumsticks', 'pargiyot', 'beef'];
+const FISH = ['salmon', 'musht', 'tuna'];
+const DAIRY = ['feta', 'mozz', 'cream'];
+const GLUTEN = ['pasta', 'couscous', 'petitim', 'breadcrumbs', 'flour', 'soy', 'pita', 'bulgur'];
+
+function recipeFlags(ing, extras) {
+  const ids = ing.map(([iid]) => iid);
+  const ex = (extras || []).map(x => (typeof x === 'string' ? x : [x.he, x.en, x.ru].join(' '))).join(' ');
+  const meat = ids.some(i => MEAT.includes(i)) || /פסטרמה|pastrami|пастром/i.test(ex);
+  const dairy = ids.some(i => DAIRY.includes(i)) || /שמנת|גבינה|חמאה|יוגורט|לבן|cream|cheese|butter|yogh?urt|kefir|leben|сметан|сыр|масло|йогурт|кефир|творог/i.test(ex);
+  const fish = ids.some(i => FISH.includes(i));
+  return {
+    veg: !meat && !fish, gf: !ids.some(i => GLUTEN.includes(i)), df: !dairy,
+    kosher: !(meat && dairy), k: meat && dairy ? 'לא כשר' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה',
+    g: meat ? (ids.includes('beef') ? 'בקר' : 'עוף') : fish ? 'דג' : ids.includes('pasta') ? 'פסטה' : ids.some(i => ['lentils', 'chickpeas'].includes(i)) ? 'קטניות' : 'ירקות',
+  };
+}
+
+function registerCustom(list) {
+  for (let i = RECIPES.length - 1; i >= 0; i--) if (RECIPES[i].custom) { delete RMAP[RECIPES[i].id]; RECIPES.splice(i, 1); }
+  for (const c of list || []) {
+    if (!c || !c.id || !Array.isArray(c.ing)) continue;
+    const ing = c.ing.filter(([iid, a]) => ING[iid] && a > 0);
+    const r = Object.assign({ t: 30, sh: false, steps: [] }, c, recipeFlags(ing, c.extras), { ing, custom: true });
+    RECIPES.push(r);
+    RMAP[r.id] = r;
+  }
 }
 
 /* כמה מנות חורגות ממגבלה של שתי מנות מאותה קבוצה */
@@ -194,8 +339,9 @@ function arrange(ids, n, rng) {
   ציון תפריט שנשאר בתקציב: כמה הוא חוסך במבצעים ועד כמה הוא משתמש במה שיש בבית.
   לכן תפריט שבנוי על המבצעים של השבוע ועל המזווה עולה לראש.
 */
-function scoreOf(b) {
-  return b.promoSaved + b.homeValue;
+function scoreOf(b, ids, o) {
+  const likes = (o && o.likes) || {};
+  return b.promoSaved + b.homeValue + ids.filter(id => likes[id] === 1).length * 8;
 }
 
 function makePlan(o, rng = Math.random) {
@@ -215,7 +361,7 @@ function makePlan(o, rng = Math.random) {
     }
     const ids = pick.map(r => r.id);
     const b = basket(ids, o);
-    const c = { ids, total: b.total, v: violations(ids), score: scoreOf(b) };
+    const c = { ids, total: b.total, v: violations(ids), score: scoreOf(b, ids, o) };
     if (!cheapest || c.total < cheapest.total) cheapest = c;
     if (c.total <= o.budget) fit.push(c);
   }
@@ -277,5 +423,5 @@ function savingsTotals(history, now = new Date()) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { makePlan, swapMeal, basket, mealCost, poolFor, violations, savingsFor, weekKey, savingsTotals, priceInfo, chainReal };
+  module.exports = { makePlan, swapMeal, basket, mealCost, poolFor, violations, savingsFor, weekKey, savingsTotals, priceInfo, chainReal, nutritionOf, macroShare, cookable, parseRecipe, registerCustom, recipeFlags };
 }

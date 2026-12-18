@@ -14,7 +14,7 @@
 <meta name="description" content="תפריט שבועי וסל קניות שנשאר בתקציב, לפי מחירים ומבצעים אמיתיים של שופרסל, רמי לוי ויוחננוף.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
 <style>
 /* layout: phone-first app shell. Cover → onboarding → four tabs with a fixed bottom bar; settings and recipes open as bottom sheets. The yellow shuk price tag carries every number that matters. */
 :root{--bg:#F1F4F0;--surface:#fff;--ink:#13241D;--muted:#566860;--line:#D3DCD5;--accent:#D93A1A;--accent-ink:#fff;--teal:#0B7F78;--on-teal:#fff;--teal-soft:#E0F1EE;--tag:#FFD43B;--tag-num:#A81B00;--doodle:#0B7F78;--shadow:0 8px 28px rgba(19,36,29,.12);--display:'Secular One','Heebo',system-ui,sans-serif;--body:'Assistant','Heebo',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
@@ -26,6 +26,8 @@ body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html[lang="ru"]{--display:'Rubik',system-ui,sans-serif;--body:'Rubik',system-ui,sans-serif}
+html[lang="ru"] h1,html[lang="ru"] h2,html[lang="ru"] h3{font-weight:700}
 </style>
 </head>
 <body>
@@ -140,8 +142,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
       <span class="orb" style="top:16%;left:4%;animation-delay:.47s,1.2s"><svg><use href="#i-pepper"/></svg></span>
       <span class="tag price"><span class="num" id="coverPrice">₪350</span></span>
     </div>
-    <h1 class="rise" style="animation-delay:.3s">מה בצלחת</h1>
-    <p class="rise" style="animation-delay:.42s">תפריט לשבוע וסל קניות שנשאר בתקציב, לפי המחירים והמבצעים של הסופר.</p>
+    <h1 class="rise" style="animation-delay:.3s" data-t="appName">מה בצלחת</h1>
+    <p class="rise" style="animation-delay:.42s" data-t="coverTag">תפריט לשבוע וסל קניות שנשאר בתקציב, לפי המחירים והמבצעים של הסופר.</p>
     <button class="btn primary rise" style="animation-delay:.54s" data-act="coverGo" id="coverBtn">בואו נתחיל</button>
     <span class="skipHint rise" style="animation-delay:.66s" id="coverHint">לוקח פחות מדקה</span>
   </div>
@@ -174,30 +176,30 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="steps">
     <div class="step" data-step="0">
-      <h2>כמה אוכלים אצלכם בבית?</h2>
-      <p>לפי זה נחשב כמויות ומחירים.</p>
+      <h2 data-t="onbQ1">כמה אוכלים אצלכם בבית?</h2>
+      <p data-t="onbQ1s">לפי זה נחשב כמויות ומחירים.</p>
       <div class="stepper" role="group" aria-label="סועדים">
-        <button class="sbtn" data-act="step" data-k="people" data-d="1" aria-label="עוד סועד">+</button>
+        <button class="sbtn" data-act="step" data-k="people" data-d="1" data-ta="peopleMore" aria-label="עוד סועד">+</button>
         <output class="peopleVal" aria-live="polite"></output>
-        <button class="sbtn" data-act="step" data-k="people" data-d="-1" aria-label="פחות סועד">−</button>
+        <button class="sbtn" data-act="step" data-k="people" data-d="-1" data-ta="peopleLess" aria-label="פחות סועד">−</button>
       </div>
     </div>
     <div class="step" data-step="1">
-      <h2>כמה אתם רוצים להוציא בשבוע?</h2>
-      <p>על ארוחות הערב של השבוע. אפשר לשנות אחר כך.</p>
+      <h2 data-t="onbQ2">כמה אתם רוצים להוציא בשבוע?</h2>
+      <p data-t="onbQ2s">על הארוחות של השבוע. אפשר לשנות אחר כך.</p>
       <span class="tag" style="font-size:52px;justify-self:start"><span class="num budgetNum"></span></span>
       <input type="range" id="budgetOnb" class="budgetRange" min="100" max="800" step="10" aria-label="תקציב שבועי">
       <div class="rangeEnds"><span class="num">₪100</span><span class="num">₪800</span></div>
     </div>
     <div class="step" data-step="2">
-      <h2>איפה אתם קונים?</h2>
+      <h2 data-t="onbQ3">איפה אתם קונים?</h2>
       <div class="chips storeChips" role="group" aria-label="רשת"></div>
-      <p class="lbl">ויש העדפות?</p>
+      <p class="lbl" data-t="onbQ3s">ויש העדפות?</p>
       <div class="chips prefChips" role="group" aria-label="העדפות"></div>
     </div>
   </div>
   <div class="onbNav">
-    <button class="btn ghost" data-act="onbBack" id="onbBack">חזרה</button>
+    <button class="btn ghost" data-act="onbBack" id="onbBack" data-t="back">חזרה</button>
     <button class="btn primary" data-act="onbNext" id="onbNext">הבא</button>
   </div>
 </section>
@@ -209,8 +211,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
       <span class="drop" style="left:94px;animation-delay:.6s"><svg><use href="#i-carrot"/></svg></span>
       <div class="basket"></div>
     </div>
-    <h2>בונה לך תפריט…</h2>
-    <p class="lbl">בודק מחירים ומבצעים</p>
+    <h2 data-t="cooking">בונה לך תפריט…</h2>
+    <p class="lbl" data-t="cookingSub">בודק מחירים ומבצעים</p>
   </div>
 </section>
 
@@ -238,12 +240,16 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 <div class="shell" id="shell" aria-hidden="true">
   <header class="top">
     <div class="brandMini">
-      <b>מה בצלחת</b>
+      <b data-t="appName">מה בצלחת</b>
       <span class="tag small" id="priceStamp" style="--hole:var(--bg)">מחירים</span>
     </div>
-    <button class="iconBtn" data-act="openSettings" aria-label="הגדרות התפריט">
+    <div class="topActs">
+    <button class="iconBtn langBtn" id="langBtn" data-act="langCycle" data-ta="language" aria-label="שפה">עב</button>
+    <button class="iconBtn" id="themeBtn" data-act="themeCycle" aria-label="מראה"></button>
+    <button class="iconBtn" data-act="openSettings" data-ta="settingsAria" aria-label="הגדרות התפריט">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     </button>
+    </div>
   </header>
   <p class="acct" id="acct" data-mode="local" aria-live="polite"><i></i><span id="acctText">שומר במכשיר הזה</span></p>
 
@@ -296,18 +302,20 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
         </div>
       </div>
       <div class="bar" id="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <p class="fine" id="avgLine"></p>
     </div>
     <p class="notice" id="notice" hidden></p>
+    <div class="card favDeals" id="favDeals" hidden></div>
     <div id="todayBox"></div>
     <div class="weekHead">
-      <h2>השבוע</h2>
-      <button class="btn ghost" data-act="reroll">תפריט אחר</button>
+      <h2 data-t="week">השבוע</h2>
+      <button class="btn ghost" data-act="reroll" data-t="otherMenu">תפריט אחר</button>
     </div>
     <ol class="meals" id="meals"></ol>
   </section>
 
   <style>
-  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
   .store{font:inherit;text-align:center;display:grid;gap:4px;justify-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 6px;cursor:pointer;transition:border-color .2s,transform .15s}
   .store:active{transform:scale(.97)}
   .store[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
@@ -348,12 +356,12 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   .done h3{font:400 24px/1.2 var(--display);margin:0}
   </style>
   <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" hidden>
-    <h2>רשימת קניות</h2>
+    <h2 data-t="shopTitle">רשימת קניות</h2>
     <div class="compare" id="compare"></div>
     <div class="shareRow">
-      <a class="btn wa" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">וואטסאפ</a>
+      <a class="btn wa" id="waLink" href="https://wa.me/" target="_blank" rel="noopener" data-t="whatsapp">וואטסאפ</a>
       <button class="btn ghost" data-act="print" id="printBtn">הדפסה</button>
-      <button class="btn ghost" data-act="copy">העתק</button>
+      <button class="btn ghost" data-act="copy" data-t="copy">העתק</button>
     </div>
     <div class="card">
       <div class="prog">
@@ -361,13 +369,13 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
         <div><b id="progressTxt" aria-live="polite"></b><p class="fine" id="progressSub"></p></div>
       </div>
       <div class="done" id="doneBox" hidden>
-        <h3>הכול בעגלה!</h3>
+        <h3 data-t="allDone">הכול בעגלה!</h3>
         <p class="fine" id="doneTxt"></p>
-        <button class="btn teal" data-act="bought">קניתי, תרשום את החיסכון</button>
+        <button class="btn teal" data-act="bought" data-t="boughtRecord">קניתי, תרשום את החיסכון</button>
       </div>
       <div id="list" style="display:grid;gap:18px"></div>
       <div class="totalRow">
-        <span class="lbl">סה״כ ב<span id="totalStore"></span></span>
+        <span class="lbl"><span data-t="totalAt">סה״כ ב</span><span id="totalStore"></span></span>
         <span class="tag"><span class="num" id="listTotal"></span></span>
       </div>
       <p class="fine" id="fine"></p>
@@ -386,16 +394,25 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   <section class="panel" id="p-home" role="tabpanel" aria-labelledby="t-home" hidden>
     <div class="hero">
       <svg aria-hidden="true" viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="46" rx="8" fill="var(--teal)"/><rect x="8" y="30" width="48" height="2" fill="var(--bg)"/><rect x="44" y="16" width="3" height="9" rx="1.5" fill="var(--bg)"/><rect x="44" y="36" width="3" height="12" rx="1.5" fill="var(--bg)"/></svg>
-      <div><h2>מה יש לי בבית</h2><p class="empty">מה שמסומן כאן לא נספר בסל, והתפריט יעדיף מנות שמשתמשות בזה.</p></div>
+      <div><h2 data-t="homeTitle">מה יש לי בבית</h2><p class="empty" data-t="homeSub">מה שמסומן כאן לא נספר בסל, והתפריט יעדיף מנות שמשתמשות בזה.</p></div>
     </div>
     <div class="card">
       <div class="pantryAdd">
-        <select id="pantrySel" aria-label="בחר מוצר שיש לך בבית"></select>
-        <button class="btn teal" data-act="pantryAdd">הוסף</button>
+        <select id="pantrySel" data-ta="pickAria" aria-label="בחר מוצר שיש לך בבית"></select>
+        <button class="btn teal" data-act="pantryAdd" data-t="add">הוסף</button>
       </div>
       <div class="chips" id="pantryList"></div>
     </div>
-    <button class="btn ghost wide" data-act="rerollHome" id="useHomeBtn">תפריט שמשתמש במה שיש בבית</button>
+    <button class="btn ghost wide" data-act="rerollHome" id="useHomeBtn" data-t="useHome">תפריט שמשתמש במה שיש בבית</button>
+    <div class="card">
+      <div><h2 data-t="cookTitle">מה אפשר לבשל עכשיו</h2><p class="empty" data-t="cookSub">בלי לצאת לקניות, רק ממה שסימנת שיש בבית.</p></div>
+      <div id="cookList"></div>
+    </div>
+    <div class="card">
+      <h2 data-t="myRecipes">המתכונים שלי</h2>
+      <div id="myList"></div>
+      <button class="btn teal wide" data-act="newRecipe" data-t="addRecipe">הוסף מתכון משלך</button>
+    </div>
   </section>
 
   <style>
@@ -411,13 +428,13 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   @keyframes grow{from{transform:scaleY(0)}}
   </style>
   <section class="panel" id="p-save" role="tabpanel" aria-labelledby="t-save" hidden>
-    <h2>החיסכון שלך</h2>
+    <h2 data-t="saveTitle">החיסכון שלך</h2>
     <div class="saveTop">
-      <div class="saveNum"><b class="num" id="saveMonth">₪0</b><span>החודש</span></div>
+      <div class="saveNum"><b class="num" id="saveMonth">₪0</b><span data-t="month">החודש</span></div>
       <div class="saveNum"><b class="num" id="saveAll">₪0</b><span id="saveAllLbl">מאז שהתחלת</span></div>
     </div>
     <div class="card">
-      <p class="lbl">לפי שבועות</p>
+      <p class="lbl" data-t="byWeek">לפי שבועות</p>
       <div id="chartBox"></div>
       <p class="fine" id="saveNote"></p>
     </div>
@@ -425,7 +442,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
       <p id="weekSave" style="margin:0"></p>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button class="btn teal" data-act="bought" id="boughtBtn">קניתי את הסל השבוע</button>
-        <button class="btn link" data-act="unbuy" id="unbuyBtn" hidden>בטל את הרישום של השבוע</button>
+        <button class="btn link" data-act="unbuy" id="unbuyBtn" hidden data-t="unbuy">בטל את הרישום של השבוע</button>
       </div>
     </div>
   </section>
@@ -449,13 +466,13 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   <div class="tabsIn">
     <span class="tabPill" id="tabPill" aria-hidden="true"></span>
     <button class="tab" role="tab" id="t-menu" aria-controls="p-menu" data-tab="menu" aria-selected="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M5 3v4M3 3v4M7 3v4"/></svg>תפריט</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M5 3v4M3 3v4M7 3v4"/></svg><span data-t="tabMenu">תפריט</span></button>
     <button class="tab" role="tab" id="t-shop" aria-controls="p-shop" data-tab="shop" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/></svg>קניות<span class="count" id="shopCount" hidden></span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/></svg><span data-t="tabShop">קניות</span><span class="count" id="shopCount" hidden></span></button>
     <button class="tab" role="tab" id="t-home" aria-controls="p-home" data-tab="home" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg>בבית<span class="count" id="homeCount" hidden></span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg><span data-t="tabHome">בבית</span><span class="count" id="homeCount" hidden></span></button>
     <button class="tab" role="tab" id="t-save" aria-controls="p-save" data-tab="save" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1 1.7 3 2 3 1 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>חיסכון</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1 1.7 3 2 3 1 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg><span data-t="tabSave">חיסכון</span></button>
   </div>
 </nav>
 
@@ -487,7 +504,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
   <div class="grab" aria-hidden="true"></div>
   <div class="sheetHead">
     <h2 id="sheetTitle"></h2>
-    <button class="iconBtn" data-act="closeSheet" aria-label="סגור">
+    <button class="iconBtn" data-act="closeSheet" data-ta="close" aria-label="סגור">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
@@ -496,35 +513,72 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 
 <template id="tpl-settings">
   <div class="field">
-    <p class="lbl">תקציב שבועי</p>
+    <p class="lbl" data-t="budget">תקציב שבועי</p>
     <span class="tag" style="font-size:44px;justify-self:start;--hole:var(--bg)"><span class="num budgetNum"></span></span>
-    <input type="range" class="budgetRange" min="100" max="800" step="10" aria-label="תקציב שבועי">
+    <input type="range" class="budgetRange" min="100" max="800" step="10" data-ta="budget" aria-label="תקציב שבועי">
     <div class="rangeEnds"><span class="num">₪100</span><span class="num">₪800</span></div>
   </div>
   <div class="two">
     <div class="field">
-      <p class="lbl">סועדים</p>
-      <div class="stepper" role="group" aria-label="סועדים">
-        <button class="sbtn" data-act="step" data-k="people" data-d="1" aria-label="עוד סועד">+</button>
+      <p class="lbl" data-t="people">סועדים</p>
+      <div class="stepper" role="group">
+        <button class="sbtn" data-act="step" data-k="people" data-d="1" data-ta="peopleMore" aria-label="עוד סועד">+</button>
         <output class="peopleVal" aria-live="polite"></output>
-        <button class="sbtn" data-act="step" data-k="people" data-d="-1" aria-label="פחות סועד">−</button>
+        <button class="sbtn" data-act="step" data-k="people" data-d="-1" data-ta="peopleLess" aria-label="פחות סועד">−</button>
       </div>
     </div>
     <div class="field">
-      <p class="lbl">ימים בשבוע</p>
-      <div class="stepper" role="group" aria-label="ימים בשבוע">
-        <button class="sbtn" data-act="step" data-k="nights" data-d="1" aria-label="עוד יום">+</button>
+      <p class="lbl" data-t="days">ימים בשבוע</p>
+      <div class="stepper" role="group">
+        <button class="sbtn" data-act="step" data-k="nights" data-d="1" data-ta="daysMore" aria-label="עוד יום">+</button>
         <output class="nightsVal" aria-live="polite"></output>
-        <button class="sbtn" data-act="step" data-k="nights" data-d="-1" aria-label="פחות יום">−</button>
+        <button class="sbtn" data-act="step" data-k="nights" data-d="-1" data-ta="daysLess" aria-label="פחות יום">−</button>
       </div>
     </div>
   </div>
-  <div class="field"><p class="lbl">קונים ב</p><div class="chips storeChips" role="group" aria-label="רשת"></div></div>
-  <div class="field"><p class="lbl">העדפות</p><div class="chips prefChips" role="group" aria-label="העדפות"></div></div>
-  <button class="btn primary wide" data-act="closeSheet">סיום</button>
+  <div class="field"><p class="lbl" data-t="store">קונים ב</p><div class="chips storeChips" role="group"></div></div>
+  <div class="field"><p class="lbl" data-t="prefs">העדפות</p><div class="chips prefChips" role="group"></div></div>
+  <div class="field"><p class="lbl" data-t="allergies">אלרגיות</p><div class="chips allergyChips" role="group"></div></div>
+  <div class="field"><p class="lbl" data-t="goals">יעד תזונה</p><div class="chips goalChips" role="group"></div></div>
+  <div class="two">
+    <div class="field"><p class="lbl" data-t="theme">מראה</p><div class="chips themeChips" role="group"></div></div>
+    <div class="field"><p class="lbl" data-t="language">שפה</p><div class="chips langChips" role="group"></div></div>
+  </div>
+  <button class="btn primary wide" data-act="closeSheet" data-t="done">סיום</button>
 </template>
 
 <style>
+.topActs{display:flex;gap:8px}
+.langBtn{font:700 14px/1 var(--body)}
+.nutri{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
+.nutriText{display:grid;gap:6px;min-width:0;flex:1}
+.ring2 .arc{transition:stroke-dasharray .6s var(--ease)}
+.ring2 .rk{font:400 8px var(--display);fill:var(--ink)}
+.ring2 .rl{font:600 3.6px var(--body);fill:var(--muted)}
+.macros{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.macros li{display:grid;grid-template-columns:12px 1fr auto 42px;align-items:center;gap:8px;font-size:15px}
+.macros i{width:12px;height:12px;border-radius:4px}
+.macros .pct{color:var(--muted);text-align:end;font-size:13px}
+.badge.dbl{background:var(--teal);color:var(--on-teal)}
+.badge.nk{background:var(--accent);color:var(--accent-ink)}
+.badge.like{background:transparent;color:var(--accent);font-size:14px;padding:0 4px}
+.favDeals{gap:10px;background:color-mix(in srgb,var(--tag) 22%,var(--surface))}
+.favRow{font:inherit;display:flex;align-items:center;gap:10px;text-align:start;background:none;border:0;color:var(--ink);padding:4px 0;cursor:pointer}
+.plate.mini{width:38px;height:38px}
+.plate.big{width:110px;height:110px}
+.inp{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px}
+textarea.inp{resize:vertical;line-height:1.5}
+.ingRow{display:grid;grid-template-columns:1fr 90px auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.ingRow select{font:inherit;min-width:0;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px}
+.iconBtn.sm{width:38px;height:38px;font-size:18px}
+.subs{background:var(--teal-soft);border-radius:14px;padding:10px 14px}
+.subs ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px;display:grid;gap:4px}
+.srcLink{color:var(--teal);font-weight:700;text-decoration:none;justify-self:start}
+.srcLink:hover{text-decoration:underline}
+[dir="ltr"] .tabPill{right:auto;left:0}
+[dir="ltr"] .stepper{flex-direction:row-reverse}
+[dir="ltr"] .step[data-pos="next"]{transform:translateX(40px)}
+[dir="ltr"] .step[data-pos="prev"]{transform:translateX(-40px)}
 #toast{position:fixed;inset-inline:16px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;box-shadow:var(--shadow);z-index:50;animation:rise .3s var(--ease)}
 #toast[hidden]{display:none}
 #confetti{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
@@ -533,6 +587,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="prices.js"></script>
 <script src="logic.js"></script>
 <script src="app.js"></script>
