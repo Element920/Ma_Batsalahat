@@ -264,7 +264,7 @@ function amountText(iid, a, people) {
 /* אלרגנים לפי מרכיב */
 const ALLERGEN = { sesame: ['tahini'], egg: ['eggs'], fish: ['salmon', 'musht', 'tuna'], soy: ['soy'] };
 
-function poolFor(o) {
+function poolFor(o, m) {
   const al = (o.allergy || []).flatMap(a => ALLERGEN[a] || []);
   const likes = o.likes || {};
   const goal = o.goal || {};
@@ -272,8 +272,115 @@ function poolFor(o) {
     && (o.kosher === false || r.kosher !== false)
     && likes[r.id] !== -1
     && !r.ing.some(([iid]) => al.includes(iid))
-    && (!goal.protein || nutritionOf(r.id).p >= 30)
-    && (!goal.light || nutritionOf(r.id).kcal <= 600));
+    && (!goal.protein || ['b', 's'].some(x => mealsOf(r).includes(x)) || nutritionOf(r.id).p >= 30)
+    && (!goal.light || mealsOf(r).includes('s') || nutritionOf(r.id).kcal <= 600)
+    && (!m || mealsOf(r).includes(m))
+    && (m !== 's' || !o.dessert || o.dessert.type === 'both' || (o.dessert.type === 'pareve' ? r.df : !r.df)));
+}
+
+/* לאילו ארוחות מתאימה מנה: b בוקר, l צהריים, d ערב, s קינוח */
+function mealsOf(r) { return r.mt || ['l', 'd']; }
+const MEAL_ORDER = ['b', 'l', 'd', 's'];
+
+/* ימים עם קינוח לפי התדירות שנבחרה */
+function dessertDays(o, n) {
+  const f = (o.dessert && o.dessert.freq) || 'daily';
+  const all = Array.from({ length: n }, (_, i) => i);
+  if (f === '3') return all.filter(i => [1, 3, 5].includes(i));
+  if (f === 'weekend') return all.filter(i => i >= 5);
+  return all;
+}
+
+/* כל המנות של השבוע ברשימה אחת (לסל הקניות ולחיסכון) */
+function weekIds(week, meals) {
+  const out = [];
+  for (const m of MEAL_ORDER) if ((meals || MEAL_ORDER).includes(m)) for (const id of (week[m] || [])) if (id) out.push(id);
+  return out;
+}
+
+/* קינוח מתאים ליום: מי ששומר כשרות מקבל פרווה כשארוחת הערב בשרית */
+function dessertOk(r, dinnerId, o) {
+  if (o.kosher === false || !dinnerId) return true;
+  const d = RMAP[dinnerId];
+  return !(d && d.k === 'בשרי' && !r.df);
+}
+
+function weekPenalty(week) {
+  let v = violations((week.d || []).filter(Boolean)) + violations((week.l || []).filter(Boolean));
+  const n = Math.max((week.d || []).length, (week.l || []).length);
+  for (let i = 0; i < n; i++) {
+    const a = week.l && week.l[i] && RMAP[week.l[i]], b = week.d && week.d[i] && RMAP[week.d[i]];
+    if (a && b && a.g === b.g) v++;
+  }
+  return v;
+}
+
+/*
+  תכנון שבוע לכמה ארוחות ביום. o.meals = ['b','l','d','s'] (כל שילוב).
+  לא חוזרת אותה מנה פעמיים בשבוע אם יש מספיק מנות, ונמנעים מאותו סוג חלבון בצהריים ובערב של אותו יום.
+*/
+function makeWeek(o, rng = Math.random) {
+  const meals = MEAL_ORDER.filter(m => (o.meals || ['d']).includes(m));
+  const n = o.nights;
+  const pools = Object.fromEntries(meals.map(m => [m, poolFor(o, m)]));
+  const sDays = new Set(dessertDays(o, n));
+  let best = null, cheapest = null;
+  const fit = [];
+  for (let it = 0; it < 300; it++) {
+    const used = new Set(), week = {};
+    for (const m of ['d', 'l', 'b', 's'].filter(x => meals.includes(x))) {
+      const pool = shuffle(pools[m], rng);
+      const list = [];
+      for (let i = 0; i < n; i++) {
+        if (m === 's' && !sDays.has(i)) { list.push(null); continue; }
+        const ok = r => (m !== 's' || dessertOk(r, week.d && week.d[i], o));
+        let r = pool.find(x => !used.has(x.id) && ok(x));
+        if (!r) r = pool.find(ok);
+        if (!r) { list.push(null); continue; }
+        used.add(r.id);
+        list.push(r.id);
+      }
+      if (m === 'd' && n >= 6) {
+        const j = list.findIndex(id => id && RMAP[id].sh);
+        if (j >= 0 && j !== 5) [list[5], list[j]] = [list[j], list[5]];
+      }
+      week[m] = list;
+    }
+    const ids = weekIds(week, meals);
+    const b = basket(ids, o);
+    const c = { week, total: b.total, v: weekPenalty(week), score: scoreOf(b, ids, o) };
+    if (!cheapest || c.total < cheapest.total) cheapest = c;
+    if (c.total <= o.budget) fit.push(c);
+  }
+  if (fit.length) {
+    const mv = Math.min(...fit.map(c => c.v));
+    const top = fit.filter(c => c.v === mv).sort((a, b) => b.score - a.score);
+    const k = top.slice(0, Math.max(1, Math.ceil(top.length / 4)));
+    best = k[Math.floor(rng() * k.length)];
+  } else best = cheapest;
+  const short = meals.some(m => m !== 's' && pools[m].length < n);
+  return { week: best ? best.week : {}, total: best ? best.total : 0, over: best ? best.total > o.budget : false, short };
+}
+
+/* החלפת מנה אחת בשבוע */
+function swapSlot(week, m, i, o, rng = Math.random) {
+  const meals = MEAL_ORDER.filter(x => (o.meals || ['d']).includes(x));
+  const used = new Set(weekIds(week, meals));
+  const cur = week[m][i];
+  let pool = poolFor(o, m).filter(r => r.id !== cur && (m !== 's' || dessertOk(r, week.d && week.d[i], o)));
+  const fresh = pool.filter(r => !used.has(r.id));
+  if (fresh.length) pool = fresh;
+  if (!pool.length) return null;
+  const v0 = weekPenalty(week);
+  const opts = pool.map(r => {
+    const w = Object.assign({}, week, { [m]: week[m].slice() });
+    w[m][i] = r.id;
+    return { week: w, v: weekPenalty(w), total: basket(weekIds(w, meals), o).total };
+  });
+  const ok = opts.filter(x => x.total <= o.budget && x.v <= v0);
+  if (ok.length) { const x = ok[Math.floor(rng() * ok.length)]; return { week: x.week, id: x.week[m][i], fit: true }; }
+  const x = opts.sort((a, b) => a.total - b.total)[0];
+  return { week: x.week, id: x.week[m][i], fit: false };
 }
 
 /* מתכונים שהמשתמש הוסיף: נכנסים ל־RECIPES בזמן ריצה, והתכונות שלהם מחושבות מהמרכיבים */
@@ -423,5 +530,5 @@ function savingsTotals(history, now = new Date()) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { makePlan, swapMeal, basket, mealCost, poolFor, violations, savingsFor, weekKey, savingsTotals, priceInfo, chainReal, nutritionOf, macroShare, cookable, parseRecipe, registerCustom, recipeFlags };
+  module.exports = { makeWeek, swapSlot, weekIds, mealsOf, dessertDays, makePlan, swapMeal, basket, mealCost, poolFor, violations, savingsFor, weekKey, savingsTotals, priceInfo, chainReal, nutritionOf, macroShare, cookable, parseRecipe, registerCustom, recipeFlags };
 }
