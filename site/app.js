@@ -110,7 +110,7 @@ function applyLang() {
   $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   $$('[data-ta]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.ta)); });
   $$('[data-tp]').forEach(e => { e.setAttribute('placeholder', t(e.dataset.tp)); });
-  ($('#langShort') || $('#langBtn')).textContent = lg.short;
+  $$('.langShort').forEach(e => { e.textContent = lg.short; });
 }
 
 /* ---------- מראה: בהיר / כהה / אוטומטי ---------- */
@@ -890,6 +890,7 @@ function resetAll() {
   $('#shell').setAttribute('aria-hidden', 'true');
   relabel();
   $('#onb').classList.remove('gone');
+  $('#preLang').hidden = false;
   startOnboarding();
   toast(t('resetDone'));
 }
@@ -934,6 +935,8 @@ function finishOnboarding() {
 }
 function enterApp() {
   UI.inApp = true;
+  closeLangMenu(false);
+  $('#preLang').hidden = true;
   hideCover();
   $('#shell').setAttribute('aria-hidden', 'false');
   $('#tabs').hidden = false;
@@ -1039,7 +1042,7 @@ function relabel() {
 }
 
 function onClick(e) {
-  if (!$('#langMenu').hidden && !e.target.closest('.langWrap')) closeLangMenu(false);
+  if (openMenu() && !e.target.closest('.langWrap')) closeLangMenu(false);
   const tab = e.target.closest('.tab');
   if (tab) { setTab(tab.dataset.tab); return; }
   const el = e.target.closest('[data-act]');
@@ -1072,7 +1075,7 @@ function onClick(e) {
     persist(); applyTheme(); syncSettings();
     toast(t('theme') + ': ' + t(S.theme === 'dark' ? 'themeDark' : S.theme === 'light' ? 'themeLight' : 'themeAuto'));
   } else if (act === 'lang') { S.lang = el.dataset.k; persist(); relabel(); }
-  else if (act === 'langMenu') toggleLangMenu();
+  else if (act === 'langMenu') toggleLangMenu(el);
   else if (act === 'langPick') { closeLangMenu(true); if (S.lang !== el.dataset.k) { S.lang = el.dataset.k; persist(); relabel(); } }
   else if (act === 'store') { S.store = el.dataset.k; persist(); syncSettings(); if (!inOnb) renderAll(); }
   else if (act === 'reroll') replan();
@@ -1161,26 +1164,31 @@ function onClick(e) {
 }
 
 /* תפריט בחירת שפה */
-function toggleLangMenu() { if ($('#langMenu').hidden) openLangMenu(); else closeLangMenu(true); }
-function openLangMenu() {
-  const m = $('#langMenu');
+/* שני מתגי שפה: אחד צף בשער ובשאלות הפתיחה, ואחד בסרגל העליון של האפליקציה. התפריט נפתח ליד הכפתור שנלחץ */
+let langBtnNow = null;
+const openMenu = () => $$('.langMenu').find(m => !m.hidden);
+function toggleLangMenu(btn) { if (openMenu()) closeLangMenu(true); else openLangMenu(btn); }
+function openLangMenu(btn) {
+  langBtnNow = btn || $('#langBtn');
+  const m = langBtnNow.parentElement.querySelector('.langMenu');
   m.innerHTML = Object.entries(LANGS).map(([k, v]) =>
     `<button class="langOpt" role="menuitemradio" aria-checked="${S.lang === k}" data-act="langPick" data-k="${k}" lang="${k}" dir="${v.dir}">${v.label}</button>`).join('');
   m.hidden = false;
-  $('#langBtn').setAttribute('aria-expanded', 'true');
+  langBtnNow.setAttribute('aria-expanded', 'true');
   (m.querySelector('[aria-checked="true"]') || m.firstElementChild).focus();
 }
 function closeLangMenu(focusBtn) {
-  const m = $('#langMenu');
-  if (m.hidden) return;
+  const m = openMenu();
+  if (!m) return;
   m.hidden = true;
-  $('#langBtn').setAttribute('aria-expanded', 'false');
-  if (focusBtn) $('#langBtn').focus();
+  const b = langBtnNow || $('#langBtn');
+  b.setAttribute('aria-expanded', 'false');
+  if (focusBtn) b.focus();
 }
 
 function onKey(e) {
-  if (!$('#langMenu').hidden) {
-    const opts = $$('#langMenu .langOpt'), i = opts.indexOf(document.activeElement);
+  if (openMenu()) {
+    const opts = $$('.langMenu:not([hidden]) .langOpt'), i = opts.indexOf(document.activeElement);
     if (e.key === 'Escape') { closeLangMenu(true); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); return; }
   }

@@ -144,6 +144,12 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .skipHint{font-size:13px;color:var(--muted)}
 </style>
+<div class="langWrap preLang" id="preLang">
+  <button class="iconBtn langBtn" id="langBtn2" data-act="langMenu" data-ta="language" aria-label="שפה" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="langShort">עב</span>
+  </button>
+  <div class="langMenu" id="langMenu2" role="menu" hidden></div>
+</div>
 <section class="cover" id="cover" aria-label="פתיחה">
   <div class="coverIn">
     <div class="bigPlate" aria-hidden="true">
@@ -263,7 +269,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
     <div class="topActs">
     <div class="langWrap">
       <button class="iconBtn langBtn" id="langBtn" data-act="langMenu" data-ta="language" aria-label="שפה" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="langShort">עב</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="langShort" id="langShort">עב</span>
       </button>
       <div class="langMenu" id="langMenu" role="menu" hidden></div>
     </div>
@@ -619,6 +625,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 .mi svg{width:18px;height:18px}
 .topActs{display:flex;gap:8px}
 .langWrap{position:relative}
+.preLang{position:fixed;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px;z-index:35}
+.preLang .langBtn{box-shadow:var(--shadow)}
+.preLang[hidden]{display:none}
 .langMenu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:20;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;transform-origin:top;animation:menuIn .18s var(--ease)}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .langOpt{font:600 16px/1.2 var(--body);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;color:var(--ink);padding:12px 14px;border-radius:12px;cursor:pointer;text-align:start;min-height:46px}
