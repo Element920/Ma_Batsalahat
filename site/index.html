@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מה בצלחת</title>
+<meta name="claude:search" content="אפליקציית ווב בעברית שמתכננת תפריט שבועי לפי תקציב ומספר סועדים, ובונה רשימת קניות עם מחירים ומבצעים אמיתיים של שופרסל, רמי לוי ויוחננוף. יש עמוד שער, שאלות פתיחה, לשוניות לתפריט, קניות, מזווה וחיסכון, ואיורים של ירקות בסגנון שוק. מזכירה אפליקציות לתכנון ארוחות כמו Whipp.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0B7F78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מה בצלחת">
+<meta name="description" content="תפריט שבועי וסל קניות שנשאר בתקציב, לפי מחירים ומבצעים אמיתיים של שופרסל, רמי לוי ויוחננוף.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* layout: phone-first app shell. Cover → onboarding → four tabs with a fixed bottom bar; settings and recipes open as bottom sheets. The yellow shuk price tag carries every number that matters. */
+:root{--bg:#F1F4F0;--surface:#fff;--ink:#13241D;--muted:#566860;--line:#D3DCD5;--accent:#D93A1A;--accent-ink:#fff;--teal:#0B7F78;--on-teal:#fff;--teal-soft:#E0F1EE;--tag:#FFD43B;--tag-num:#A81B00;--doodle:#0B7F78;--shadow:0 8px 28px rgba(19,36,29,.12);--display:'Secular One','Heebo',system-ui,sans-serif;--body:'Assistant','Heebo',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1713;--surface:#16231E;--ink:#EAF1EC;--muted:#9DB0A5;--line:#2B3C34;--accent:#FF7455;--accent-ink:#1E0A04;--teal:#3FC8BC;--on-teal:#052320;--teal-soft:#123430;--doodle:#3FC8BC;--shadow:0 8px 28px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1713;--surface:#16231E;--ink:#EAF1EC;--muted:#9DB0A5;--line:#2B3C34;--accent:#FF7455;--accent-ink:#1E0A04;--teal:#3FC8BC;--on-teal:#052320;--teal-soft:#123430;--doodle:#3FC8BC;--shadow:0 8px 28px rgba(0,0,0,.45);color-scheme:dark}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- סמלים מצוירים: ירקות, מוצרים ושאר האיורים. משמשים ברקע, בשער ובאיור של כל מנה. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-tomato" viewBox="0 0 48 48"><circle cx="24" cy="27" r="16" fill="#E2432A"/><path d="M24 11l3 5 6-1-4 5 5 3-6 1-4 3-4-3-6-1 5-3-4-5 6 1z" fill="#3C9A4B"/><ellipse cx="17" cy="23" rx="4" ry="2.5" fill="#fff" opacity=".35"/></symbol>
+    <symbol id="i-cucumber" viewBox="0 0 48 48"><rect x="6" y="17" width="36" height="14" rx="7" fill="#3E8E3E" transform="rotate(-30 24 24)"/><g fill="#9FD18B" transform="rotate(-30 24 24)"><circle cx="14" cy="22" r="1.3"/><circle cx="22" cy="25" r="1.3"/><circle cx="30" cy="22" r="1.3"/><circle cx="36" cy="26" r="1.3"/></g></symbol>
+    <symbol id="i-onion" viewBox="0 0 48 48"><path d="M24 8c2 5 14 10 14 22a14 14 0 0 1-28 0C10 18 22 13 24 8z" fill="#D9A35B"/><path d="M24 14c-4 6-7 10-7 17M24 14c4 6 7 10 7 17" stroke="#B37A35" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-potato" viewBox="0 0 48 48"><path d="M9 26c0-9 8-14 17-14 9 0 14 5 14 12 0 9-8 14-17 14C14 38 9 33 9 26z" fill="#C79A5B"/><g fill="#9A7240"><circle cx="18" cy="22" r="1.5"/><circle cx="28" cy="20" r="1.3"/><circle cx="31" cy="29" r="1.5"/><circle cx="20" cy="31" r="1.2"/></g></symbol>
+    <symbol id="i-carrot" viewBox="0 0 48 48"><path d="M30 14L8 40c-1 1 0 2 1 1l26-21z" fill="#F08A24"/><path d="M30 14c1-6 6-8 9-8-1 4-3 6-6 7 4-1 7 0 9 2-4 2-8 2-10 1z" fill="#3C9A4B"/><path d="M19 27l4 3M14 33l3 2" stroke="#C96A10" stroke-width="1.6"/></symbol>
+    <symbol id="i-pepper" viewBox="0 0 48 48"><path d="M24 14c-8-3-15 3-14 12 1 10 6 14 9 14 2 0 3-2 5-2s3 2 5 2c3 0 8-4 9-14 1-9-6-15-14-12z" fill="#D6332A"/><path d="M24 14c0-4 2-6 5-7" stroke="#3C9A4B" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-eggplant" viewBox="0 0 48 48"><path d="M30 12c8 4 9 14 3 22s-17 9-21 4 0-10 5-14 6-14 13-12z" fill="#6B3B86"/><path d="M28 11c2-3 6-4 8-3-1 2-2 4-4 5 2 1 4 3 4 5-3 0-6-1-8-3z" fill="#3C9A4B"/></symbol>
+    <symbol id="i-zucchini" viewBox="0 0 48 48"><rect x="5" y="19" width="38" height="11" rx="5.5" fill="#4F8F2F" transform="rotate(25 24 24)"/><rect x="38" y="20" width="5" height="9" rx="2" fill="#8DBA5A" transform="rotate(25 24 24)"/></symbol>
+    <symbol id="i-lemon" viewBox="0 0 48 48"><path d="M8 24c0-8 8-13 16-13s16 5 16 13-8 13-16 13S8 32 8 24z" fill="#F2CF2E"/><path d="M40 24l4-1-4-1M8 24l-4-1 4-1" stroke="#E1B91A" stroke-width="2"/></symbol>
+    <symbol id="i-garlic" viewBox="0 0 48 48"><path d="M24 8c1 5 13 9 13 19a13 13 0 0 1-26 0c0-10 12-14 13-19z" fill="#F4EEE3"/><path d="M24 14v26M18 18c-2 6-2 14 1 21M30 18c2 6 2 14-1 21" stroke="#D4C7B0" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-mushroom" viewBox="0 0 48 48"><path d="M8 24c0-9 7-14 16-14s16 5 16 14z" fill="#C28F67"/><rect x="18" y="23" width="12" height="16" rx="5" fill="#F3E7D8"/><circle cx="17" cy="17" r="2" fill="#E8C9AC"/><circle cx="29" cy="15" r="2.4" fill="#E8C9AC"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 48 48"><path d="M10 38C8 22 20 10 38 10c0 18-12 30-28 28z" fill="#3C9A4B"/><path d="M10 38L30 18" stroke="#9FD18B" stroke-width="2"/></symbol>
+    <symbol id="i-drumstick" viewBox="0 0 48 48"><path d="M28 8c7 0 12 5 12 12s-6 12-13 10l-7 7 2 3c1 2-1 4-3 3l-2-1-1 3c-1 2-4 1-4-1l1-3-3-1c-2-1-1-4 1-4l3 1 7-7c-2-7 2-12 7-12z" fill="#C9792F"/><path d="M28 12c4 0 8 3 8 7" stroke="#E7A45F" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-meat" viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="16" ry="11" fill="#A9382E"/><ellipse cx="24" cy="24" rx="16" ry="11" fill="#C94B3D"/><g fill="#E58C7F"><circle cx="17" cy="22" r="2"/><circle cx="27" cy="20" r="1.6"/><circle cx="30" cy="27" r="2"/><circle cx="20" cy="28" r="1.4"/></g></symbol>
+    <symbol id="i-fish" viewBox="0 0 48 48"><path d="M6 24c6-9 18-12 28-4l8-6v20l-8-6C24 36 12 33 6 24z" fill="#F28C6B"/><circle cx="14" cy="22" r="2" fill="#13241D"/><path d="M22 18c2 4 2 8 0 12" stroke="#FFD1BF" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-egg" viewBox="0 0 48 48"><path d="M10 26c-3-8 4-15 12-14 4-4 12-3 15 2 5 3 5 11 1 15-2 7-12 10-18 7-6 0-9-5-10-10z" fill="#fff" stroke="#E5E1D8" stroke-width="1.5"/><circle cx="25" cy="25" r="7" fill="#F6B826"/><circle cx="23" cy="23" r="2" fill="#FFE08A"/></symbol>
+    <symbol id="i-cheese" viewBox="0 0 48 48"><path d="M6 32l30-18 6 4v18H6z" fill="#F5C842"/><path d="M6 32l30-18 6 4L6 32z" fill="#FBE08A"/><g fill="#E2A92A"><circle cx="16" cy="35" r="2.2"/><circle cx="28" cy="31" r="1.8"/><circle cx="36" cy="35" r="2.4"/></g></symbol>
+    <symbol id="i-pita" viewBox="0 0 48 48"><ellipse cx="24" cy="25" rx="18" ry="14" fill="#E8C58F"/><path d="M8 25c5 4 27 4 32 0" stroke="#C99A5B" stroke-width="2" fill="none"/><g fill="#D9AE70"><circle cx="17" cy="19" r="1.4"/><circle cx="30" cy="18" r="1.2"/><circle cx="24" cy="31" r="1.2"/></g></symbol>
+    <symbol id="i-rice" viewBox="0 0 48 48"><path d="M7 24h34c0 9-7 15-17 15S7 33 7 24z" fill="#2F7FB8"/><path d="M9 24c1-7 7-11 15-11s14 4 15 11z" fill="#FBF8F0"/><g fill="#E6DFCD"><ellipse cx="17" cy="20" rx="2" ry="1"/><ellipse cx="25" cy="17" rx="2" ry="1"/><ellipse cx="31" cy="21" rx="2" ry="1"/></g></symbol>
+    <symbol id="i-bowl" viewBox="0 0 48 48"><path d="M7 24h34c0 9-7 15-17 15S7 33 7 24z" fill="#D9802E"/><path d="M9 24c1-6 7-9 15-9s14 3 15 9z" fill="#F0A44B"/><g fill="#C76A18"><circle cx="17" cy="20" r="1.6"/><circle cx="24" cy="18" r="1.6"/><circle cx="30" cy="21" r="1.6"/></g></symbol>
+    <symbol id="i-pasta" viewBox="0 0 48 48"><path d="M8 30c4-10 8 6 12-4s8 6 12-4 6 4 8 2" stroke="#E8B53A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 22c4-10 8 6 12-4s8 6 12-4 6 4 8 2" stroke="#F3CC5E" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <!-- קווי מתאר לטפט הרקע -->
+    <symbol id="o-tomato" viewBox="0 0 48 48"><circle cx="24" cy="27" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 13l2 4 5-1-3 4 4 2-5 1-3 3-3-3-5-1 4-2-3-4 5 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="o-carrot" viewBox="0 0 48 48"><path d="M30 16L10 40l24-20zM30 16c1-5 5-7 8-7-1 3-3 5-5 6 3 0 6 1 8 3-4 1-7 1-9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="o-lemon" viewBox="0 0 48 48"><path d="M9 24c0-7 7-12 15-12s15 5 15 12-7 12-15 12S9 31 9 24zM39 24h4M5 24h4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="o-eggplant" viewBox="0 0 48 48"><path d="M30 13c7 4 8 13 3 20s-16 8-19 4 0-9 5-13 5-13 11-11zM29 12c2-3 5-4 7-3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="o-tag" viewBox="0 0 48 48"><path d="M12 14h28v20H12L4 24z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="24" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="o-pepper" viewBox="0 0 48 48"><path d="M24 16c-7-3-13 3-12 11 1 9 5 12 8 12 2 0 3-2 4-2s2 2 4 2c3 0 7-3 8-12 1-8-5-14-12-11zM24 16c0-3 2-5 4-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <pattern id="doodles" width="220" height="220" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <use href="#o-tomato" x="10" y="12" width="44" height="44"/>
+      <use href="#o-carrot" x="120" y="20" width="44" height="44"/>
+      <use href="#o-lemon" x="66" y="92" width="40" height="40"/>
+      <use href="#o-eggplant" x="166" y="110" width="44" height="44"/>
+      <use href="#o-tag" x="16" y="160" width="40" height="40"/>
+      <use href="#o-pepper" x="108" y="166" width="40" height="40"/>
+    </pattern>
+  </defs>
+</svg>
+
+<style>
+.doodles{position:fixed;inset:0;z-index:0;pointer-events:none;color:var(--doodle);opacity:.07}
+.doodles svg{width:100%;height:100%}
+.num{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.tag{--hole:var(--surface);position:relative;display:inline-flex;align-items:baseline;gap:.15em;background:var(--tag);color:var(--tag-num);font-family:var(--display);line-height:1.15;padding:.12em .65em .12em .55em;padding-left:1.45em;clip-path:polygon(.75em 0,100% 0,100% 100%,.75em 100%,0 50%)}
+.tag::before{content:"";position:absolute;left:.5em;top:50%;width:.32em;height:.32em;margin-top:-.16em;border-radius:50%;background:var(--hole)}
+.tag.small{font-size:13px;color:#3A2A00}
+.btn{font:700 16px/1 var(--body);border-radius:14px;padding:14px 18px;min-height:48px;cursor:pointer;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s var(--ease),background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.teal{background:var(--teal);color:var(--on-teal)}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.wa{background:#1F9D55;color:#fff}
+.btn.link{background:none;border:0;padding:8px 0;min-height:0;color:var(--muted);text-decoration:underline;font-weight:600;font-size:14px}
+.btn.wide{width:100%}
+.lbl{font:700 14px/1.4 var(--body);color:var(--muted);margin:0}
+h2{font:400 26px/1.2 var(--display);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:44px;transition:background .2s,color .2s,border-color .2s}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:4px;background:var(--surface)}
+.stepper output{font:400 30px/1 var(--display);min-width:2ch;text-align:center}
+.sbtn{font:700 22px/1 var(--body);width:46px;height:46px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.sbtn:disabled{opacity:.35;cursor:default}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cursor:pointer}
+.rangeEnds{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-4px}
+.field{display:grid;gap:8px}
+.plate{position:relative;display:grid;place-items:center;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 5px var(--plate,#F6E7C8),0 4px 12px rgba(0,0,0,.08);flex:none}
+.plate svg{position:absolute;width:46%;height:46%}
+.plate svg:nth-child(1){top:12%;right:27%}
+.plate svg:nth-child(2){bottom:13%;right:12%}
+.plate svg:nth-child(3){bottom:13%;left:12%}
+.plate.one svg{width:60%;height:60%;top:20%;right:20%}
+</style>
+<div class="doodles" aria-hidden="true"><svg><rect width="100%" height="100%" fill="url(#doodles)"/></svg></div>
+
+<style>
+.cover{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px 20px;background:var(--bg);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.cover.gone{opacity:0;transform:scale(1.04);pointer-events:none}
+.coverIn{width:100%;max-width:440px;display:grid;justify-items:center;text-align:center;gap:18px}
+.bigPlate{position:relative;width:min(72vw,300px);aspect-ratio:1}
+.bigPlate .dish{position:absolute;inset:14%;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 12px #F6E7C8,var(--shadow)}
+.bigPlate .dish::after{content:"";position:absolute;inset:22%;border-radius:50%;border:2px dashed var(--line)}
+.orb{position:absolute;width:24%;height:24%;animation:pop .6s var(--ease) both,bob 4s ease-in-out infinite}
+.orb svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@keyframes bob{50%{translate:0 -6px}}
+.bigPlate .price{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font-size:28px;animation:pop .6s .7s var(--ease) both;--hole:var(--surface)}
+.cover h1{font:400 56px/1 var(--display);margin:0;letter-spacing:-.01em}
+.cover p{margin:0;color:var(--muted);font-size:18px;max-width:30ch}
+.cover .btn{min-width:220px;font-size:18px}
+.cover .rise{animation:rise .6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.skipHint{font-size:13px;color:var(--muted)}
+</style>
+<section class="cover" id="cover" aria-label="פתיחה">
+  <div class="coverIn">
+    <div class="bigPlate" aria-hidden="true">
+      <div class="dish"></div>
+      <span class="orb" style="top:0;right:38%;animation-delay:.05s,.6s"><svg><use href="#i-tomato"/></svg></span>
+      <span class="orb" style="top:16%;right:4%;animation-delay:.12s,1.1s"><svg><use href="#i-carrot"/></svg></span>
+      <span class="orb" style="top:52%;right:-2%;animation-delay:.19s,.3s"><svg><use href="#i-eggplant"/></svg></span>
+      <span class="orb" style="bottom:2%;right:22%;animation-delay:.26s,1.4s"><svg><use href="#i-drumstick"/></svg></span>
+      <span class="orb" style="bottom:2%;left:22%;animation-delay:.33s,.9s"><svg><use href="#i-pita"/></svg></span>
+      <span class="orb" style="top:52%;left:-2%;animation-delay:.4s,.2s"><svg><use href="#i-lemon"/></svg></span>
+      <span class="orb" style="top:16%;left:4%;animation-delay:.47s,1.2s"><svg><use href="#i-pepper"/></svg></span>
+      <span class="tag price"><span class="num" id="coverPrice">₪350</span></span>
+    </div>
+    <h1 class="rise" style="animation-delay:.3s">מה בצלחת</h1>
+    <p class="rise" style="animation-delay:.42s">תפריט לשבוע וסל קניות שנשאר בתקציב, לפי המחירים והמבצעים של הסופר.</p>
+    <button class="btn primary rise" style="animation-delay:.54s" data-act="coverGo" id="coverBtn">בואו נתחיל</button>
+    <span class="skipHint rise" style="animation-delay:.66s" id="coverHint">לוקח פחות מדקה</span>
+  </div>
+</section>
+
+<style>
+.onb{position:fixed;inset:0;z-index:25;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:20px max(20px,calc((100% - 520px) / 2)) calc(20px + env(safe-area-inset-bottom));transition:opacity .35s var(--ease)}
+.onb[hidden]{display:none}
+.onb.gone{opacity:0;pointer-events:none}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s var(--ease),background .3s}
+.dots i.on{width:26px;background:var(--teal)}
+.steps{position:relative;overflow:hidden}
+.step{position:absolute;inset:0;display:grid;align-content:center;gap:22px;transition:transform .4s var(--ease),opacity .4s var(--ease)}
+.step[data-pos="next"]{transform:translateX(-40px);opacity:0;pointer-events:none}
+.step[data-pos="prev"]{transform:translateX(40px);opacity:0;pointer-events:none}
+.step h2{font-size:32px;text-wrap:balance}
+.step p{margin:0;color:var(--muted)}
+.onbNav{display:flex;gap:10px}
+.onbNav .btn{flex:1}
+.cooking{position:fixed;inset:0;z-index:26;background:var(--bg);display:grid;place-items:center;text-align:center;gap:12px;transition:opacity .35s}
+.cooking[hidden]{display:none}
+.cart{position:relative;width:160px;height:120px}
+.cart .basket{position:absolute;bottom:0;left:20px;width:120px;height:64px;border-radius:0 0 18px 18px;background:var(--teal);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+.cart .drop{position:absolute;width:44px;height:44px;top:-10px;animation:fall .9s var(--ease) infinite}
+.cart .drop svg{width:100%;height:100%}
+@keyframes fall{0%{transform:translateY(-30px);opacity:0}30%{opacity:1}80%{transform:translateY(60px);opacity:1}100%{transform:translateY(64px);opacity:0}}
+</style>
+<section class="onb" id="onb" hidden aria-label="שאלות פתיחה">
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="steps">
+    <div class="step" data-step="0">
+      <h2>כמה אוכלים אצלכם בבית?</h2>
+      <p>לפי זה נחשב כמויות ומחירים.</p>
+      <div class="stepper" role="group" aria-label="סועדים">
+        <button class="sbtn" data-act="step" data-k="people" data-d="1" aria-label="עוד סועד">+</button>
+        <output class="peopleVal" aria-live="polite"></output>
+        <button class="sbtn" data-act="step" data-k="people" data-d="-1" aria-label="פחות סועד">−</button>
+      </div>
+    </div>
+    <div class="step" data-step="1">
+      <h2>כמה אתם רוצים להוציא בשבוע?</h2>
+      <p>על ארוחות הערב של השבוע. אפשר לשנות אחר כך.</p>
+      <span class="tag" style="font-size:52px;justify-self:start"><span class="num budgetNum"></span></span>
+      <input type="range" id="budgetOnb" class="budgetRange" min="100" max="800" step="10" aria-label="תקציב שבועי">
+      <div class="rangeEnds"><span class="num">₪100</span><span class="num">₪800</span></div>
+    </div>
+    <div class="step" data-step="2">
+      <h2>איפה אתם קונים?</h2>
+      <div class="chips storeChips" role="group" aria-label="רשת"></div>
+      <p class="lbl">ויש העדפות?</p>
+      <div class="chips prefChips" role="group" aria-label="העדפות"></div>
+    </div>
+  </div>
+  <div class="onbNav">
+    <button class="btn ghost" data-act="onbBack" id="onbBack">חזרה</button>
+    <button class="btn primary" data-act="onbNext" id="onbNext">הבא</button>
+  </div>
+</section>
+<section class="cooking" id="cooking" hidden aria-live="polite">
+  <div>
+    <div class="cart" aria-hidden="true">
+      <span class="drop" style="left:30px"><svg><use href="#i-tomato"/></svg></span>
+      <span class="drop" style="left:62px;animation-delay:.3s"><svg><use href="#i-drumstick"/></svg></span>
+      <span class="drop" style="left:94px;animation-delay:.6s"><svg><use href="#i-carrot"/></svg></span>
+      <div class="basket"></div>
+    </div>
+    <h2>בונה לך תפריט…</h2>
+    <p class="lbl">בודק מחירים ומבצעים</p>
+  </div>
+</section>
+
+<style>
+.shell{position:relative;z-index:1;max-width:640px;margin:0 auto;min-height:100%;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.brandMini{display:flex;align-items:center;gap:10px}
+.brandMini b{font:400 26px/1 var(--display);white-space:nowrap}
+.iconBtn{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.iconBtn svg{width:22px;height:22px}
+.acct{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 0 6px}
+.acct i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.acct[data-mode="account"] i{background:var(--teal)}
+.acct[data-mode="error"] i{background:var(--accent)}
+.panel{display:grid;gap:18px;animation:panelIn .32s var(--ease) both}
+.panel[hidden]{display:none}
+.panel.fromLeft{--from:-28px}
+.panel.fromRight{--from:28px}
+@keyframes panelIn{from{opacity:0;transform:translateX(var(--from,0))}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:16px}
+.enter > *{animation:rise .42s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+.empty{margin:0;color:var(--muted);font-size:14px}
+.fine{margin:0;font-size:13px;color:var(--muted)}
+</style>
+<div class="shell" id="shell" aria-hidden="true">
+  <header class="top">
+    <div class="brandMini">
+      <b>מה בצלחת</b>
+      <span class="tag small" id="priceStamp" style="--hole:var(--bg)">מחירים</span>
+    </div>
+    <button class="iconBtn" data-act="openSettings" aria-label="הגדרות התפריט">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+  </header>
+  <p class="acct" id="acct" data-mode="local" aria-live="polite"><i></i><span id="acctText">שומר במכשיר הזה</span></p>
+
+  <style>
+  .budgetCard{display:flex;align-items:center;gap:14px}
+  .budgetCard .tag{font-size:40px;flex:none;--hole:var(--surface)}
+  .statusText{display:grid;gap:2px;min-width:0}
+  .statusLine{font-weight:700;font-size:17px}
+  .statusSub{color:var(--muted);font-size:14px}
+  .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .6s var(--ease)}
+  .bar.over i{background:var(--accent)}
+  .notice{margin:0;padding:10px 14px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--line);font-size:14px;color:var(--muted)}
+  .today{position:relative;overflow:hidden;background:var(--teal);color:var(--on-teal);border:0;border-radius:24px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;box-shadow:var(--shadow)}
+  .today::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .today .when{font-weight:700;font-size:14px;opacity:.85}
+  .today h3{font:400 28px/1.15 var(--display);margin:0;text-wrap:balance}
+  .today .meta{margin:0;font-size:14px;opacity:.9}
+  .today .plate{width:108px;height:108px;grid-row:1 / span 3;grid-column:2}
+  .today .acts{grid-column:1 / -1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .today .btn.ghost{background:rgba(255,255,255,.14);color:var(--on-teal);border-color:rgba(255,255,255,.3)}
+  .today .btn.cook{background:var(--tag);color:#3A2A00}
+  .today .btn svg{width:20px;height:20px}
+  .weekHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .meals{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .meal{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
+  .meal:hover{box-shadow:var(--shadow)}
+  .meal.flip{animation:flip .5s var(--ease)}
+  @keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg);opacity:.2}55%{transform:rotateX(-90deg);opacity:.2}100%{transform:none}}
+  .meal .plate{width:62px;height:62px}
+  .mealMain{display:grid;gap:2px;min-width:0}
+  .day{font-weight:700;font-size:13px;color:var(--teal)}
+  .meal h3{font:400 18px/1.25 var(--display);margin:0;text-wrap:balance}
+  .mealSub{font-size:13px;color:var(--muted)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .badge.deal{background:var(--tag);color:#3A2A00}
+  .badge.home{background:var(--teal-soft);color:var(--teal)}
+  .swap{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+  .swap svg{width:20px;height:20px;transition:transform .4s var(--ease)}
+  .swap:hover svg{transform:rotate(-180deg)}
+  </style>
+  <section class="panel" id="p-menu" role="tabpanel" aria-labelledby="t-menu">
+    <div class="card">
+      <div class="budgetCard">
+        <span class="tag"><span class="num" id="totalNum"></span></span>
+        <div class="statusText">
+          <span class="statusLine" id="statusLine"></span>
+          <span class="statusSub" id="statusSub"></span>
+        </div>
+      </div>
+      <div class="bar" id="bar" aria-hidden="true"><i id="barFill"></i></div>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+    <div id="todayBox"></div>
+    <div class="weekHead">
+      <h2>השבוע</h2>
+      <button class="btn ghost" data-act="reroll">תפריט אחר</button>
+    </div>
+    <ol class="meals" id="meals"></ol>
+  </section>
+
+  <style>
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .store{font:inherit;text-align:center;display:grid;gap:4px;justify-items:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 6px;cursor:pointer;transition:border-color .2s,transform .15s}
+  .store:active{transform:scale(.97)}
+  .store[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .storeName{font-weight:700;font-size:15px}
+  .storeTotal{font:400 22px/1 var(--display)}
+  .storeNote{font-size:12px;color:var(--muted)}
+  .storeNote.good{color:var(--teal);font-weight:700}
+  .shareRow{display:flex;gap:8px;flex-wrap:wrap}
+  .shareRow .btn{flex:1;min-width:120px;padding:12px}
+  .prog{display:flex;align-items:center;gap:12px}
+  .ring{width:52px;height:52px;flex:none}
+  .ring circle{fill:none;stroke-width:6}
+  .ring .bg{stroke:var(--line)}
+  .ring .fg{stroke:var(--teal);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .5s var(--ease)}
+  .sec{display:grid;gap:2px}
+  .sec h3{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  .items{list-style:none;margin:0;padding:0}
+  .item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 12px;padding:10px 0;border-bottom:1px solid var(--line);transition:opacity .3s}
+  .item input{appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);margin:0;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+  .item input::after{content:"";width:12px;height:7px;border:3px solid var(--on-teal);border-top:0;border-right:0;transform:rotate(-45deg) scale(0);margin-top:-3px;transition:transform .2s var(--ease)}
+  .item input:checked{background:var(--teal);border-color:var(--teal);transform:scale(1.06)}
+  .item input:checked::after{transform:rotate(-45deg) scale(1)}
+  .item label{display:grid;cursor:pointer;min-width:0}
+  .item label > span:first-child{background:linear-gradient(currentColor,currentColor) no-repeat 100% 55%/0 1.5px;transition:background-size .3s var(--ease);justify-self:start}
+  .item input:checked + label{opacity:.5}
+  .item input:checked + label > span:first-child{background-size:100% 1.5px}
+  .iqty{font-size:13px;color:var(--muted)}
+  .ideal{font-size:12px;font-weight:700;color:var(--tag-num)}
+  .iside{display:grid;justify-items:end;gap:4px}
+  .iprice{font-weight:700;font-variant-numeric:tabular-nums}
+  .iprice s{font-weight:400;color:var(--muted);font-size:13px;margin-inline-start:4px}
+  .ihome{font:600 12px/1 var(--body);background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 8px;cursor:pointer;min-height:30px}
+  .sec.homeSec .item{grid-template-columns:1fr auto}
+  .totalRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .totalRow .tag{font-size:34px}
+  .done{display:grid;gap:12px;text-align:center;justify-items:center;background:var(--teal-soft);border-radius:20px;padding:20px}
+  .done[hidden]{display:none}
+  .done h3{font:400 24px/1.2 var(--display);margin:0}
+  </style>
+  <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" hidden>
+    <h2>רשימת קניות</h2>
+    <div class="compare" id="compare"></div>
+    <div class="shareRow">
+      <a class="btn wa" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">וואטסאפ</a>
+      <button class="btn ghost" data-act="print" id="printBtn">הדפסה</button>
+      <button class="btn ghost" data-act="copy">העתק</button>
+    </div>
+    <div class="card">
+      <div class="prog">
+        <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" id="ringFg" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
+        <div><b id="progressTxt" aria-live="polite"></b><p class="fine" id="progressSub"></p></div>
+      </div>
+      <div class="done" id="doneBox" hidden>
+        <h3>הכול בעגלה!</h3>
+        <p class="fine" id="doneTxt"></p>
+        <button class="btn teal" data-act="bought">קניתי, תרשום את החיסכון</button>
+      </div>
+      <div id="list" style="display:grid;gap:18px"></div>
+      <div class="totalRow">
+        <span class="lbl">סה״כ ב<span id="totalStore"></span></span>
+        <span class="tag"><span class="num" id="listTotal"></span></span>
+      </div>
+      <p class="fine" id="fine"></p>
+    </div>
+  </section>
+
+  <style>
+  .pantryAdd{display:flex;gap:8px}
+  .pantryAdd select{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:48px}
+  .pchip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;background:var(--teal-soft);color:var(--ink);border:0;border-radius:999px;padding:6px 8px 6px 14px;min-height:44px;cursor:pointer;animation:pop .35s var(--ease) both}
+  .pchip svg.ic{width:24px;height:24px}
+  .pchip .x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);font-size:16px}
+  .hero{display:flex;gap:14px;align-items:center}
+  .hero svg{width:64px;height:64px;flex:none}
+  </style>
+  <section class="panel" id="p-home" role="tabpanel" aria-labelledby="t-home" hidden>
+    <div class="hero">
+      <svg aria-hidden="true" viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="46" rx="8" fill="var(--teal)"/><rect x="8" y="30" width="48" height="2" fill="var(--bg)"/><rect x="44" y="16" width="3" height="9" rx="1.5" fill="var(--bg)"/><rect x="44" y="36" width="3" height="12" rx="1.5" fill="var(--bg)"/></svg>
+      <div><h2>מה יש לי בבית</h2><p class="empty">מה שמסומן כאן לא נספר בסל, והתפריט יעדיף מנות שמשתמשות בזה.</p></div>
+    </div>
+    <div class="card">
+      <div class="pantryAdd">
+        <select id="pantrySel" aria-label="בחר מוצר שיש לך בבית"></select>
+        <button class="btn teal" data-act="pantryAdd">הוסף</button>
+      </div>
+      <div class="chips" id="pantryList"></div>
+    </div>
+    <button class="btn ghost wide" data-act="rerollHome" id="useHomeBtn">תפריט שמשתמש במה שיש בבית</button>
+  </section>
+
+  <style>
+  .saveTop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .saveNum{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:2px}
+  .saveNum b{font:400 38px/1.1 var(--display);color:var(--teal)}
+  .saveNum span{font-size:14px;color:var(--muted)}
+  .chart{width:100%;height:170px;display:block}
+  .chart text{fill:var(--muted);font:12px var(--body)}
+  .chart .grid{stroke:var(--line);stroke-width:1}
+  .chart rect.b{fill:var(--teal);transform-box:fill-box;transform-origin:bottom;animation:grow .6s var(--ease) both}
+  .chart rect.b.neg{fill:var(--line)}
+  @keyframes grow{from{transform:scaleY(0)}}
+  </style>
+  <section class="panel" id="p-save" role="tabpanel" aria-labelledby="t-save" hidden>
+    <h2>החיסכון שלך</h2>
+    <div class="saveTop">
+      <div class="saveNum"><b class="num" id="saveMonth">₪0</b><span>החודש</span></div>
+      <div class="saveNum"><b class="num" id="saveAll">₪0</b><span id="saveAllLbl">מאז שהתחלת</span></div>
+    </div>
+    <div class="card">
+      <p class="lbl">לפי שבועות</p>
+      <div id="chartBox"></div>
+      <p class="fine" id="saveNote"></p>
+    </div>
+    <div class="card">
+      <p id="weekSave" style="margin:0"></p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn teal" data-act="bought" id="boughtBtn">קניתי את הסל השבוע</button>
+        <button class="btn link" data-act="unbuy" id="unbuyBtn" hidden>בטל את הרישום של השבוע</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fine" id="footer" style="margin-top:24px"></footer>
+</div>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0 0;z-index:10;display:flex;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabs[hidden]{display:none}
+.tabsIn{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px}
+.tab{position:relative;z-index:1;font:600 13px/1.2 var(--body);background:none;border:0;color:var(--muted);display:grid;justify-items:center;gap:3px;padding:6px 0;min-height:56px;cursor:pointer;transition:color .25s}
+.tab svg{width:24px;height:24px;transition:transform .3s var(--ease)}
+.tab[aria-selected="true"]{color:var(--teal)}
+.tab[aria-selected="true"] svg{transform:translateY(-2px) scale(1.08)}
+.tabPill{position:absolute;top:2px;bottom:2px;right:0;width:25%;border-radius:16px;background:var(--teal-soft);transition:transform .35s var(--ease)}
+.count{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;line-height:18px;font-weight:700}
+.count[hidden]{display:none}
+</style>
+<nav class="tabs" id="tabs" role="tablist" aria-label="מסכים" hidden>
+  <div class="tabsIn">
+    <span class="tabPill" id="tabPill" aria-hidden="true"></span>
+    <button class="tab" role="tab" id="t-menu" aria-controls="p-menu" data-tab="menu" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M5 3v4M3 3v4M7 3v4"/></svg>תפריט</button>
+    <button class="tab" role="tab" id="t-shop" aria-controls="p-shop" data-tab="shop" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/></svg>קניות<span class="count" id="shopCount" hidden></span></button>
+    <button class="tab" role="tab" id="t-home" aria-controls="p-home" data-tab="home" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg>בבית<span class="count" id="homeCount" hidden></span></button>
+    <button class="tab" role="tab" id="t-save" aria-controls="p-save" data-tab="save" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1 1.7 3 2 3 1 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>חיסכון</button>
+  </div>
+</nav>
+
+<style>
+.sheetBack{position:fixed;inset:0;z-index:40;background:rgba(8,18,14,.45);opacity:0;transition:opacity .3s}
+.sheetBack.on{opacity:1}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:41;max-width:640px;margin:0 auto;max-height:88vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .38s var(--ease);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.sheet.on{transform:none}
+.sheet[hidden],.sheetBack[hidden]{display:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheetHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sheetBody{display:grid;gap:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rec{display:grid;gap:14px}
+.rec h4{margin:0;font-size:14px;color:var(--muted)}
+.rec ul{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
+.rec li span{color:var(--muted)}
+.cookStep{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:170px;align-content:start}
+.cookStep .n{font:400 15px var(--display);color:var(--teal)}
+.cookStep p{margin:0;font-size:21px;line-height:1.45}
+.cookNav{display:flex;gap:10px}
+.cookNav .btn{flex:1}
+.sheetHero{display:flex;gap:14px;align-items:center}
+.sheetHero .plate{width:84px;height:84px}
+.sheetHero h3{font:400 24px/1.2 var(--display);margin:0;text-wrap:balance}
+</style>
+<div class="sheetBack" id="sheetBack" data-act="closeSheet" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheetHead">
+    <h2 id="sheetTitle"></h2>
+    <button class="iconBtn" data-act="closeSheet" aria-label="סגור">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheetBody" id="sheetBody"></div>
+</section>
+
+<template id="tpl-settings">
+  <div class="field">
+    <p class="lbl">תקציב שבועי</p>
+    <span class="tag" style="font-size:44px;justify-self:start;--hole:var(--bg)"><span class="num budgetNum"></span></span>
+    <input type="range" class="budgetRange" min="100" max="800" step="10" aria-label="תקציב שבועי">
+    <div class="rangeEnds"><span class="num">₪100</span><span class="num">₪800</span></div>
+  </div>
+  <div class="two">
+    <div class="field">
+      <p class="lbl">סועדים</p>
+      <div class="stepper" role="group" aria-label="סועדים">
+        <button class="sbtn" data-act="step" data-k="people" data-d="1" aria-label="עוד סועד">+</button>
+        <output class="peopleVal" aria-live="polite"></output>
+        <button class="sbtn" data-act="step" data-k="people" data-d="-1" aria-label="פחות סועד">−</button>
+      </div>
+    </div>
+    <div class="field">
+      <p class="lbl">ימים בשבוע</p>
+      <div class="stepper" role="group" aria-label="ימים בשבוע">
+        <button class="sbtn" data-act="step" data-k="nights" data-d="1" aria-label="עוד יום">+</button>
+        <output class="nightsVal" aria-live="polite"></output>
+        <button class="sbtn" data-act="step" data-k="nights" data-d="-1" aria-label="פחות יום">−</button>
+      </div>
+    </div>
+  </div>
+  <div class="field"><p class="lbl">קונים ב</p><div class="chips storeChips" role="group" aria-label="רשת"></div></div>
+  <div class="field"><p class="lbl">העדפות</p><div class="chips prefChips" role="group" aria-label="העדפות"></div></div>
+  <button class="btn primary wide" data-act="closeSheet">סיום</button>
+</template>
+
+<style>
+#toast{position:fixed;inset-inline:16px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;box-shadow:var(--shadow);z-index:50;animation:rise .3s var(--ease)}
+#toast[hidden]{display:none}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
+</style>
+<div id="toast" role="status" hidden></div>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+
+<script src="data.js"></script>
+<script src="prices.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
