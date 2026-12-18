@@ -244,7 +244,12 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
       <span class="tag small" id="priceStamp" style="--hole:var(--bg)">מחירים</span>
     </div>
     <div class="topActs">
-    <button class="iconBtn langBtn" id="langBtn" data-act="langCycle" data-ta="language" aria-label="שפה">עב</button>
+    <div class="langWrap">
+      <button class="iconBtn langBtn" id="langBtn" data-act="langMenu" data-ta="language" aria-label="שפה" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="langShort">עב</span>
+      </button>
+      <div class="langMenu" id="langMenu" role="menu" hidden></div>
+    </div>
     <button class="iconBtn" id="themeBtn" data-act="themeCycle" aria-label="מראה"></button>
     <button class="iconBtn" data-act="openSettings" data-ta="settingsAria" aria-label="הגדרות התפריט">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -549,7 +554,17 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0;cur
 
 <style>
 .topActs{display:flex;gap:8px}
-.langBtn{font:700 14px/1 var(--body)}
+.langWrap{position:relative}
+.langMenu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:20;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;transform-origin:top;animation:menuIn .18s var(--ease)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.langOpt{font:600 16px/1.2 var(--body);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;color:var(--ink);padding:12px 14px;border-radius:12px;cursor:pointer;text-align:start;min-height:46px}
+.langOpt:hover,.langOpt:focus-visible{background:var(--teal-soft)}
+.langOpt[aria-checked="true"]{color:var(--teal)}
+.langOpt[aria-checked="true"]::after{content:"✓";font-weight:700}
+.langOpt small{color:var(--muted);font-weight:400;font-size:13px}
+
+.langBtn{font:700 13px/1 var(--body);width:auto;padding:0 10px;display:flex;gap:6px;align-items:center}
+.langBtn svg{width:18px;height:18px}
 .nutri{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
 .nutriText{display:grid;gap:6px;min-width:0;flex:1}
 .ring2 .arc{transition:stroke-dasharray .6s var(--ease)}
