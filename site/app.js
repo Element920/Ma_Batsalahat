@@ -367,7 +367,6 @@ function syncSettings() {
   $$('.freqChips').forEach(c => { c.innerHTML = [['daily', 'freqDaily'], ['3', 'freq3'], ['weekend', 'freqWeekend']].map(([k, n]) => chip('dfreq', k, t(n), S.dessert.freq === k)).join(''); });
   $$('.dtypeChips').forEach(c => { c.innerHTML = [['both', 'typeBoth'], ['dairy', 'typeDairy'], ['pareve', 'typePareve']].map(([k, n]) => chip('dtype', k, t(n), S.dessert.type === k)).join(''); });
   $$('.langChips').forEach(c => { c.innerHTML = Object.entries(LANGS).map(([k, v]) => chip('lang', k, v.label, S.lang === k, ` lang="${k}"`)).join(''); });
-  $('#coverPrice').textContent = fmt(S.budget);
 }
 
 /* ---------- רינדור: תפריט ---------- */
